@@ -35,6 +35,23 @@ _Avoid_: access rule, entitlement (that is one kind of gate)
 **Today's patients**:
 Patients with an appointment today for the clinician. They rank above other patients but are not results of their own.
 
+### Before typing
+
+**Empty bar**:
+What the bar shows when it's focused and nothing has been typed.
+_Avoid_: zero state, landing, default view
+
+**Try next**:
+The empty bar's short list of actions this clinician has never run, picked from the setup ladder.
+_Avoid_: suggestions, recommendations, things to try
+
+**Setup ladder**:
+A fixed, ordered list of actions that takes a practice from empty to established, such as creating a first patient, then recording a first session.
+_Avoid_: onboarding checklist, funnel
+
+**Empty-bar variant**:
+Which empty bar a clinician sees in the A/B test: Suggest (Today, Recent, Try next) or Blank (only a prompt).
+
 ### How the bar answers
 
 **Search**:
