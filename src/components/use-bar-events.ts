@@ -69,14 +69,15 @@ export function useBarEvents(practiceId: string, clinicianId: string, variant?: 
 
     return {
       observe(query, response) {
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = null;
-        current.current = query;
         if (!query.trim()) {
-          pending.current = null;
+          // Cleared (Escape or delete): the query before it counts as settled.
+          settle();
+          current.current = query;
           lastLogged.current = null;
           return;
         }
+        if (timer.current) clearTimeout(timer.current);
+        current.current = query;
         pending.current = { query, response };
         timer.current = setTimeout(settle, SETTLE_MS);
       },
