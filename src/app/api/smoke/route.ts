@@ -2,6 +2,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { model, MODEL_ID } from "@/lib/llm";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { sql } from "@/lib/db";
 
 // Smoke test: proves key, model, structured output, and deploy all work end to end.
 const schema = z.object({
@@ -15,7 +16,12 @@ Patient: I've been sleeping maybe four hours a night and I can't focus at work.
 Clinician: Your PHQ-9 today was 14, up from 9 last month.`;
 
 export async function GET() {
-  return Response.json({ ok: true, model: MODEL_ID, keyConfigured: !!process.env.OPENAI_API_KEY });
+  let db = "unreachable";
+  try {
+    const [row] = await sql`select now() as now`;
+    db = `ok ${row.now}`;
+  } catch {}
+  return Response.json({ ok: true, model: MODEL_ID, keyConfigured: !!process.env.OPENAI_API_KEY, db });
 }
 
 export async function POST(req: Request) {
