@@ -209,7 +209,13 @@ export async function search(params: SearchParams, deps: SearchDeps = {}): Promi
   }).groups.reduce((n, g) => n + g.results.length, 0);
 
   const candidates: Candidate<PatientResultData | RegistryResultData>[] = [...patientCandidates, ...registryCandidates];
-  const ranked = rank({ queryTriCount: q.triCount, queryTokenCount: q.tokenCount, candidates, caps: params.caps });
+  const ranked = rank({
+    queryTriCount: q.triCount,
+    queryTokenCount: q.tokenCount,
+    queryChars: rq.norm.replace(/ /g, "").length,
+    candidates,
+    caps: params.caps,
+  });
   const toResult = (r: (typeof ranked.groups)[number]["results"][number]): SearchResult => ({
     kind: r.kind,
     id: r.id,

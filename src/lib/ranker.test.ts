@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rank, RANKER, type Candidate } from "./ranker";
+import { rank, RANKER, strengthOf, type Candidate } from "./ranker";
 
 const now = new Date("2026-12-29T15:00:00Z");
 
@@ -99,6 +99,32 @@ describe("ranker order rules", () => {
 });
 
 describe("strength threshold", () => {
+  it("a query under 3 letters/digits is never strong, even a lone full-coverage match (#13)", () => {
+    const input = {
+      queryTriCount: 3,
+      queryTokenCount: 1,
+      now,
+      candidates: [patient("maya", [{ field: "name", shared: 3, total: 13 }])],
+    };
+    expect(rank({ ...input, queryChars: 2 }).strength).toBe("weak");
+    expect(rank({ ...input, queryChars: RANKER.STRONG_MIN_QUERY_CHARS }).strength).toBe("strong");
+    // Callers that don't pass queryChars keep the plain coverage/margin rule.
+    expect(rank(input).strength).toBe("strong");
+  });
+
+  it("the rule's parameters can be overridden per call (threshold sweep)", () => {
+    const top = { kind: "patient" as const, coverage: 0.7, exact: false, score: 0.8 };
+    expect(strengthOf(top, null)).toBe("weak");
+    expect(strengthOf(top, null, { minCoverage: 0.65 })).toBe("strong");
+    expect(strengthOf(top, null, { minCoverage: 0.9, minCoverageByKind: { patient: 0.65 } })).toBe("strong");
+    const runner = { kind: "patient" as const, coverage: 0.7, exact: false, score: 0.75 };
+    expect(strengthOf(top, runner, { minCoverage: 0.65 })).toBe("weak");
+    expect(strengthOf(top, runner, { minCoverage: 0.65, minMargin: 0.05 })).toBe("strong");
+    const exactTop = { ...top, coverage: 1, exact: true };
+    expect(strengthOf(exactTop, runner)).toBe("strong");
+    expect(strengthOf(exactTop, { ...runner, score: 0.8 }, { exactRule: false })).toBe("weak");
+  });
+
   it("a lone full-coverage match is strong", () => {
     const out = rank({
       queryTriCount: 11,

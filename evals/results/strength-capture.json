@@ -1,0 +1,2274 @@
+[
+  {
+    "set": "golden",
+    "q": "patients",
+    "category": "label",
+    "accepted": [
+      "patients"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "patients",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "create_patient",
+      "kind": "action",
+      "coverage": 0.875,
+      "exact": false,
+      "score": 0.788
+    }
+  },
+  {
+    "set": "golden",
+    "q": "billing",
+    "category": "label",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "billing",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "send form",
+    "category": "label",
+    "accepted": [
+      "send_form"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "schedule appointment",
+    "category": "label",
+    "accepted": [
+      "schedule_appointment"
+    ],
+    "expectWeak": false,
+    "queryChars": 19,
+    "top": {
+      "id": "schedule_appointment",
+      "kind": "action",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "lab orders",
+    "category": "label",
+    "accepted": [
+      "lab_orders"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "lab_orders",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "order_lab",
+      "kind": "action",
+      "coverage": 0.9,
+      "exact": false,
+      "score": 0.95
+    }
+  },
+  {
+    "set": "golden",
+    "q": "practice analytics",
+    "category": "label",
+    "accepted": [
+      "analytics"
+    ],
+    "expectWeak": false,
+    "queryChars": 17,
+    "top": {
+      "id": "analytics",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "superbill",
+    "category": "phrasing",
+    "accepted": [
+      "billing",
+      "create_claim"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "billing",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.959
+    },
+    "runnerUp": {
+      "id": "create_claim",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.959
+    }
+  },
+  {
+    "set": "golden",
+    "q": "cpt codes",
+    "category": "phrasing",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "billing",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "copay",
+    "category": "phrasing",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "billing",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.907
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "outstanding balance",
+    "category": "phrasing",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 18,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "remittance",
+    "category": "phrasing",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "insurance",
+    "category": "phrasing",
+    "accepted": [
+      "payer_settings"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "payer_settings",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "create_claim",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.98
+    }
+  },
+  {
+    "set": "golden",
+    "q": "payer list",
+    "category": "phrasing",
+    "accepted": [
+      "payer_settings"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "payer_settings",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "patients",
+      "kind": "page",
+      "coverage": 0.6,
+      "exact": false,
+      "score": 0.608
+    }
+  },
+  {
+    "set": "golden",
+    "q": "add a therapist",
+    "category": "phrasing",
+    "accepted": [
+      "invite_team_member"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": {
+      "id": "invite_team_member",
+      "kind": "action",
+      "coverage": 0.929,
+      "exact": false,
+      "score": 0.995
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "onboard new clinician",
+    "category": "phrasing",
+    "accepted": [
+      "invite_team_member"
+    ],
+    "expectWeak": false,
+    "queryChars": 19,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "user roles",
+    "category": "phrasing",
+    "accepted": [
+      "team"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "npi number",
+    "category": "phrasing",
+    "accepted": [
+      "practice_settings"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "office address",
+    "category": "phrasing",
+    "accepted": [
+      "practice_settings"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "tax id",
+    "category": "phrasing",
+    "accepted": [
+      "practice_settings"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "cancel subscription",
+    "category": "phrasing",
+    "accepted": [
+      "subscription"
+    ],
+    "expectWeak": false,
+    "queryChars": 18,
+    "top": {
+      "id": "subscription",
+      "kind": "page",
+      "coverage": 0.632,
+      "exact": false,
+      "score": 0.692
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "add seats",
+    "category": "phrasing",
+    "accepted": [
+      "subscription"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "update credit card",
+    "category": "phrasing",
+    "accepted": [
+      "subscription"
+    ],
+    "expectWeak": false,
+    "queryChars": 16,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "submit to insurance",
+    "category": "phrasing",
+    "accepted": [
+      "create_claim"
+    ],
+    "expectWeak": false,
+    "queryChars": 17,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "cms 1500",
+    "category": "phrasing",
+    "accepted": [
+      "create_claim"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "bill a session",
+    "category": "phrasing",
+    "accepted": [
+      "create_claim"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "no show rate",
+    "category": "phrasing",
+    "accepted": [
+      "analytics"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "productivity report",
+    "category": "phrasing",
+    "accepted": [
+      "analytics"
+    ],
+    "expectWeak": false,
+    "queryChars": 18,
+    "top": {
+      "id": "analytics",
+      "kind": "page",
+      "coverage": 0.684,
+      "exact": false,
+      "score": 0.829
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "link my ehr",
+    "category": "phrasing",
+    "accepted": [
+      "connect_ehr",
+      "integrations"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "google calendar",
+    "category": "phrasing",
+    "accepted": [
+      "integrations"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "my calendar",
+    "category": "phrasing",
+    "accepted": [
+      "schedule"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "schedule",
+      "kind": "page",
+      "coverage": 0.727,
+      "exact": false,
+      "score": 0.826
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "todays appointments",
+    "category": "phrasing",
+    "accepted": [
+      "schedule"
+    ],
+    "expectWeak": false,
+    "queryChars": 18,
+    "top": {
+      "id": "schedule",
+      "kind": "page",
+      "coverage": 0.632,
+      "exact": false,
+      "score": 0.769
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "phq9",
+    "category": "phrasing",
+    "accepted": [
+      "forms_library",
+      "send_form"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "forms_library",
+      "kind": "page",
+      "coverage": 0.75,
+      "exact": false,
+      "score": 0.675
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.75,
+      "exact": false,
+      "score": 0.607
+    }
+  },
+  {
+    "set": "golden",
+    "q": "gad7",
+    "category": "phrasing",
+    "accepted": [
+      "forms_library",
+      "send_form"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "forms_library",
+      "kind": "page",
+      "coverage": 0.75,
+      "exact": false,
+      "score": 0.675
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.75,
+      "exact": false,
+      "score": 0.607
+    }
+  },
+  {
+    "set": "golden",
+    "q": "assessments",
+    "category": "phrasing",
+    "accepted": [
+      "forms_library",
+      "send_form"
+    ],
+    "expectWeak": false,
+    "queryChars": 11,
+    "top": {
+      "id": "forms_library",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.909,
+      "exact": false,
+      "score": 0.824
+    }
+  },
+  {
+    "set": "golden",
+    "q": "send phq9",
+    "category": "phrasing",
+    "accepted": [
+      "send_form"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.889,
+      "exact": false,
+      "score": 0.89
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "intake packet",
+    "category": "phrasing",
+    "accepted": [
+      "send_form",
+      "forms_library"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "create_patient",
+      "kind": "action",
+      "coverage": 0.692,
+      "exact": false,
+      "score": 0.715
+    }
+  },
+  {
+    "set": "golden",
+    "q": "start recording",
+    "category": "phrasing",
+    "accepted": [
+      "record_session"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": {
+      "id": "record_session",
+      "kind": "action",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "recordings",
+      "kind": "page",
+      "coverage": 0.6,
+      "exact": false,
+      "score": 0.665
+    }
+  },
+  {
+    "set": "golden",
+    "q": "dictate",
+    "category": "phrasing",
+    "accepted": [
+      "record_session"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "record_session",
+      "kind": "action",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "recordings",
+      "kind": "page",
+      "coverage": 0.857,
+      "exact": false,
+      "score": 0.764
+    }
+  },
+  {
+    "set": "golden",
+    "q": "begin session",
+    "category": "phrasing",
+    "accepted": [
+      "record_session"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "schedule_appointment",
+      "kind": "action",
+      "coverage": 0.615,
+      "exact": false,
+      "score": 0.665
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "ambient scribe",
+    "category": "phrasing",
+    "accepted": [
+      "record_session"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "notes to sign",
+    "category": "phrasing",
+    "accepted": [
+      "notes"
+    ],
+    "expectWeak": false,
+    "queryChars": 11,
+    "top": {
+      "id": "notes",
+      "kind": "page",
+      "coverage": 0.769,
+      "exact": false,
+      "score": 0.878
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "incomplete notes",
+    "category": "phrasing",
+    "accepted": [
+      "notes"
+    ],
+    "expectWeak": false,
+    "queryChars": 15,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "fax records",
+    "category": "phrasing",
+    "accepted": [
+      "upload_prior_notes"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "upload_prior_notes",
+      "kind": "action",
+      "coverage": 0.636,
+      "exact": false,
+      "score": 0.67
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "import old charts",
+    "category": "phrasing",
+    "accepted": [
+      "upload_prior_notes"
+    ],
+    "expectWeak": false,
+    "queryChars": 15,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "treatment goals",
+    "category": "phrasing",
+    "accepted": [
+      "treatment_plans"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": {
+      "id": "treatment_plans",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "master treatment plan",
+    "category": "phrasing",
+    "accepted": [
+      "treatment_plans"
+    ],
+    "expectWeak": false,
+    "queryChars": 19,
+    "top": {
+      "id": "treatment_plans",
+      "kind": "page",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.763
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "soap note format",
+    "category": "phrasing",
+    "accepted": [
+      "templates"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": {
+      "id": "templates",
+      "kind": "page",
+      "coverage": 0.688,
+      "exact": false,
+      "score": 0.823
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "make a new template",
+    "category": "phrasing",
+    "accepted": [
+      "create_template"
+    ],
+    "expectWeak": false,
+    "queryChars": 16,
+    "top": {
+      "id": "create_template",
+      "kind": "action",
+      "coverage": 0.684,
+      "exact": false,
+      "score": 0.808
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "refill request",
+    "category": "phrasing",
+    "accepted": [
+      "write_prescription",
+      "prescriptions"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": {
+      "id": "prescriptions",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "e prescribe",
+    "category": "phrasing",
+    "accepted": [
+      "write_prescription",
+      "prescriptions"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "write_prescription",
+      "kind": "action",
+      "coverage": 0.909,
+      "exact": false,
+      "score": 0.901
+    },
+    "runnerUp": {
+      "id": "prescriptions",
+      "kind": "page",
+      "coverage": 0.636,
+      "exact": false,
+      "score": 0.607
+    }
+  },
+  {
+    "set": "golden",
+    "q": "med list",
+    "category": "phrasing",
+    "accepted": [
+      "prescriptions"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "prescriptions",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_033",
+      "kind": "patient",
+      "coverage": 0.375,
+      "exact": false,
+      "score": 0.319
+    }
+  },
+  {
+    "set": "golden",
+    "q": "check lithium",
+    "category": "phrasing",
+    "accepted": [
+      "order_lab",
+      "lab_orders"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 0.385,
+      "exact": false,
+      "score": 0.556
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "cbc",
+    "category": "phrasing",
+    "accepted": [
+      "order_lab",
+      "lab_orders"
+    ],
+    "expectWeak": false,
+    "queryChars": 3,
+    "top": {
+      "id": "lab_orders",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "order_lab",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.89
+    }
+  },
+  {
+    "set": "golden",
+    "q": "book follow up",
+    "category": "phrasing",
+    "accepted": [
+      "schedule_appointment"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "schedule_appointment",
+      "kind": "action",
+      "coverage": 0.643,
+      "exact": false,
+      "score": 0.787
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "reschedule",
+    "category": "phrasing",
+    "accepted": [
+      "schedule_appointment",
+      "schedule"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "schedule",
+      "kind": "page",
+      "coverage": 0.6,
+      "exact": false,
+      "score": 0.62
+    },
+    "runnerUp": {
+      "id": "schedule_appointment",
+      "kind": "action",
+      "coverage": 0.6,
+      "exact": false,
+      "score": 0.54
+    }
+  },
+  {
+    "set": "golden",
+    "q": "new intake",
+    "category": "phrasing",
+    "accepted": [
+      "create_patient"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "create_patient",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.958
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.6,
+      "exact": false,
+      "score": 0.62
+    }
+  },
+  {
+    "set": "golden",
+    "q": "register client",
+    "category": "phrasing",
+    "accepted": [
+      "create_patient"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": {
+      "id": "create_patient",
+      "kind": "action",
+      "coverage": 0.733,
+      "exact": false,
+      "score": 0.757
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "shorter notes",
+    "category": "phrasing",
+    "accepted": [
+      "note_preferences"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "note tone",
+    "category": "phrasing",
+    "accepted": [
+      "note_preferences"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "note_preferences",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "templates",
+      "kind": "page",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.637
+    }
+  },
+  {
+    "set": "golden",
+    "q": "change password",
+    "category": "phrasing",
+    "accepted": [
+      "profile"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "e signature",
+    "category": "phrasing",
+    "accepted": [
+      "profile"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "profile",
+      "kind": "page",
+      "coverage": 0.818,
+      "exact": false,
+      "score": 0.893
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "session audio",
+    "category": "phrasing",
+    "accepted": [
+      "recordings"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "recordings",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "record_session",
+      "kind": "action",
+      "coverage": 0.615,
+      "exact": false,
+      "score": 0.665
+    }
+  },
+  {
+    "set": "golden",
+    "q": "report a bug",
+    "category": "phrasing",
+    "accepted": [
+      "help"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "upgrade to pro",
+    "category": "phrasing",
+    "accepted": [
+      "subscription"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "add first patient",
+    "category": "phrasing",
+    "accepted": [
+      "create_patient"
+    ],
+    "expectWeak": false,
+    "queryChars": 15,
+    "top": {
+      "id": "create_patient",
+      "kind": "action",
+      "coverage": 0.647,
+      "exact": false,
+      "score": 0.795
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "invite my colleague",
+    "category": "phrasing",
+    "accepted": [
+      "invite_team_member"
+    ],
+    "expectWeak": false,
+    "queryChars": 17,
+    "top": {
+      "id": "invite_team_member",
+      "kind": "action",
+      "coverage": 0.842,
+      "exact": false,
+      "score": 0.938
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "maya",
+    "category": "patient-name",
+    "accepted": [
+      "pt_001"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 1.065
+    },
+    "runnerUp": {
+      "id": "pt_020",
+      "kind": "patient",
+      "coverage": 0.5,
+      "exact": false,
+      "score": 0.408
+    }
+  },
+  {
+    "set": "golden",
+    "q": "maia patel",
+    "category": "patient-name",
+    "accepted": [
+      "pt_002"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "pt_002",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "elisabeth cheng",
+    "category": "patient-name",
+    "accepted": [
+      "pt_004"
+    ],
+    "expectWeak": false,
+    "queryChars": 14,
+    "top": {
+      "id": "pt_004",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 0.733,
+      "exact": false,
+      "score": 0.853
+    }
+  },
+  {
+    "set": "golden",
+    "q": "jon smyth",
+    "category": "patient-name",
+    "accepted": [
+      "pt_010"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "pt_010",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_009",
+      "kind": "patient",
+      "coverage": 0.444,
+      "exact": false,
+      "score": 0.42
+    }
+  },
+  {
+    "set": "golden",
+    "q": "liz chen",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_003"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.22
+    },
+    "runnerUp": {
+      "id": "pt_004",
+      "kind": "patient",
+      "coverage": 0.5,
+      "exact": false,
+      "score": 0.425
+    }
+  },
+  {
+    "set": "golden",
+    "q": "kate obrien",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_005"
+    ],
+    "expectWeak": false,
+    "queryChars": 10,
+    "top": {
+      "id": "pt_005",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.159
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "alex gutierrez",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_007"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": {
+      "id": "pt_007",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_008",
+      "kind": "patient",
+      "coverage": 0.929,
+      "exact": false,
+      "score": 0.856
+    }
+  },
+  {
+    "set": "golden",
+    "q": "sasha",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_008"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "pt_008",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.871
+    },
+    "runnerUp": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 0.4,
+      "exact": false,
+      "score": 0.384
+    }
+  },
+  {
+    "set": "golden",
+    "q": "jack smithers",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_011"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "pt_011",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_009",
+      "kind": "patient",
+      "coverage": 0.462,
+      "exact": false,
+      "score": 0.487
+    }
+  },
+  {
+    "set": "golden",
+    "q": "bobby johnson",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_012"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "pt_012",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.154
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "teddy brooks",
+    "category": "patient-preferred",
+    "accepted": [
+      "pt_025"
+    ],
+    "expectWeak": false,
+    "queryChars": 11,
+    "top": {
+      "id": "pt_025",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_026",
+      "kind": "patient",
+      "coverage": 0.5,
+      "exact": false,
+      "score": 0.62
+    }
+  },
+  {
+    "set": "golden",
+    "q": "katherine obrian",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_005"
+    ],
+    "expectWeak": false,
+    "queryChars": 15,
+    "top": {
+      "id": "pt_005",
+      "kind": "patient",
+      "coverage": 0.875,
+      "exact": false,
+      "score": 0.969
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "siobahn murphy",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_016"
+    ],
+    "expectWeak": false,
+    "queryChars": 13,
+    "top": {
+      "id": "pt_016",
+      "kind": "patient",
+      "coverage": 0.714,
+      "exact": false,
+      "score": 0.75
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "chloe dubois",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_017"
+    ],
+    "expectWeak": false,
+    "queryChars": 11,
+    "top": {
+      "id": "pt_017",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "thomas brooks",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_026"
+    ],
+    "expectWeak": false,
+    "queryChars": 12,
+    "top": {
+      "id": "pt_026",
+      "kind": "patient",
+      "coverage": 0.923,
+      "exact": false,
+      "score": 1.056
+    },
+    "runnerUp": {
+      "id": "pt_025",
+      "kind": "patient",
+      "coverage": 0.615,
+      "exact": false,
+      "score": 0.631
+    }
+  },
+  {
+    "set": "golden",
+    "q": "fatima hasan",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_030"
+    ],
+    "expectWeak": false,
+    "queryChars": 11,
+    "top": {
+      "id": "pt_030",
+      "kind": "patient",
+      "coverage": 0.917,
+      "exact": false,
+      "score": 0.927
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "lindquist",
+    "category": "patient-typo",
+    "accepted": [
+      "pt_033"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "pt_033",
+      "kind": "patient",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.579
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "golden",
+    "q": "4821137",
+    "category": "patient-mrn",
+    "accepted": [
+      "pt_001"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.28
+    },
+    "runnerUp": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 0.571,
+      "exact": false,
+      "score": 0.67
+    }
+  },
+  {
+    "set": "golden",
+    "q": "4822644",
+    "category": "patient-mrn",
+    "accepted": [
+      "pt_012"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "pt_012",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.154
+    },
+    "runnerUp": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 0.429,
+      "exact": false,
+      "score": 0.592
+    }
+  },
+  {
+    "set": "golden",
+    "q": "4825110",
+    "category": "patient-mrn",
+    "accepted": [
+      "pt_030"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "pt_030",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 0.571,
+      "exact": false,
+      "score": 0.594
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "chart",
+    "category": "ambiguous-word",
+    "accepted": [
+      "patients"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "patients",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.936
+    },
+    "runnerUp": {
+      "id": "upload_prior_notes",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.8
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "team",
+    "category": "ambiguous-word",
+    "accepted": [
+      "team"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "team",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.892
+    },
+    "runnerUp": {
+      "id": "invite_team_member",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.863
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "notes",
+    "category": "ambiguous-word",
+    "accepted": [
+      "notes"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "notes",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "templates",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.95
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "forms",
+    "category": "ambiguous-word",
+    "accepted": [
+      "forms_library"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "forms_library",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.915
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.8,
+      "exact": false,
+      "score": 0.68
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "billing",
+    "category": "ambiguous-word",
+    "accepted": [
+      "billing"
+    ],
+    "expectWeak": false,
+    "queryChars": 7,
+    "top": {
+      "id": "billing",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "schedule",
+    "category": "ambiguous-word",
+    "accepted": [
+      "schedule",
+      "schedule_appointment"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "schedule",
+      "kind": "page",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "schedule_appointment",
+      "kind": "action",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.96
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "settings",
+    "category": "ambiguous-word",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 8,
+    "top": {
+      "id": "profile",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 1
+    },
+    "runnerUp": {
+      "id": "practice_settings",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.985
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "report",
+    "category": "ambiguous-word",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 6,
+    "top": {
+      "id": "analytics",
+      "kind": "page",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.925
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "maia",
+    "category": "near-dup",
+    "accepted": [
+      "pt_002"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "pt_002",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.909
+    },
+    "runnerUp": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 0.5,
+      "exact": false,
+      "score": 0.573
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "maya t",
+    "category": "near-dup",
+    "accepted": [
+      "pt_001"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.879
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "sam",
+    "category": "near-dup",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 3,
+    "top": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.934
+    },
+    "runnerUp": {
+      "id": "pt_032",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.882
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "sam ortiz",
+    "category": "near-dup",
+    "accepted": [
+      "pt_031"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.144
+    },
+    "runnerUp": {
+      "id": "pt_032",
+      "kind": "patient",
+      "coverage": 0.778,
+      "exact": false,
+      "score": 0.785
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "sam ortega",
+    "category": "near-dup",
+    "accepted": [
+      "pt_032"
+    ],
+    "expectWeak": false,
+    "queryChars": 9,
+    "top": {
+      "id": "pt_032",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": true,
+      "score": 1.1
+    },
+    "runnerUp": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 0.7,
+      "exact": false,
+      "score": 0.75
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "liz",
+    "category": "near-dup",
+    "accepted": [
+      "pt_003"
+    ],
+    "expectWeak": false,
+    "queryChars": 3,
+    "top": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.9
+    },
+    "runnerUp": {
+      "id": "send_form",
+      "kind": "action",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.527
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "liv",
+    "category": "near-dup",
+    "accepted": [
+      "pt_035"
+    ],
+    "expectWeak": false,
+    "queryChars": 3,
+    "top": {
+      "id": "pt_035",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.875
+    },
+    "runnerUp": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.533
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "jon smith",
+    "category": "near-dup",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 8,
+    "top": {
+      "id": "pt_009",
+      "kind": "patient",
+      "coverage": 0.778,
+      "exact": false,
+      "score": 0.785
+    },
+    "runnerUp": {
+      "id": "pt_010",
+      "kind": "patient",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.697
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "marcos",
+    "category": "near-dup",
+    "accepted": [
+      "pt_020"
+    ],
+    "expectWeak": false,
+    "queryChars": 6,
+    "top": {
+      "id": "pt_020",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.924
+    },
+    "runnerUp": {
+      "id": "pt_019",
+      "kind": "patient",
+      "coverage": 0.667,
+      "exact": false,
+      "score": 0.542
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "danielle",
+    "category": "near-dup",
+    "accepted": [
+      "pt_024"
+    ],
+    "expectWeak": false,
+    "queryChars": 8,
+    "top": {
+      "id": "pt_024",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 1.061
+    },
+    "runnerUp": {
+      "id": "pt_023",
+      "kind": "patient",
+      "coverage": 0.75,
+      "exact": false,
+      "score": 0.689
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "chen",
+    "category": "near-dup",
+    "accepted": [
+      "pt_003"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "pt_003",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 1.053
+    },
+    "runnerUp": {
+      "id": "pt_004",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.775
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "ma",
+    "category": "prefix",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 2,
+    "top": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.923
+    },
+    "runnerUp": {
+      "id": "pt_020",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.758
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "jo",
+    "category": "prefix",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 2,
+    "top": {
+      "id": "pt_012",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.797
+    },
+    "runnerUp": {
+      "id": "pt_010",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.76
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "dan",
+    "category": "prefix",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 3,
+    "top": {
+      "id": "pt_024",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.873
+    },
+    "runnerUp": {
+      "id": "pt_023",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.79
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "rob",
+    "category": "prefix",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 3,
+    "top": {
+      "id": "pt_012",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.814
+    },
+    "runnerUp": {
+      "id": "pt_013",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.75
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "thom",
+    "category": "prefix",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 4,
+    "top": {
+      "id": "pt_001",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.965
+    },
+    "runnerUp": {
+      "id": "pt_026",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.9
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "will",
+    "category": "prefix",
+    "accepted": [
+      "pt_014"
+    ],
+    "expectWeak": false,
+    "queryChars": 4,
+    "top": {
+      "id": "pt_014",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.9
+    },
+    "runnerUp": {
+      "id": "pt_020",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.791
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "priya",
+    "category": "prefix",
+    "accepted": [
+      "pt_021"
+    ],
+    "expectWeak": false,
+    "queryChars": 5,
+    "top": {
+      "id": "pt_021",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.925
+    },
+    "runnerUp": {
+      "id": "pt_022",
+      "kind": "patient",
+      "coverage": 1,
+      "exact": false,
+      "score": 0.895
+    }
+  },
+  {
+    "set": "holdout",
+    "q": "send phq9 to maya",
+    "category": "request",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 14,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "schedule maia for tuesday",
+    "category": "request",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 22,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "refill sam ortiz sertraline",
+    "category": "request",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 24,
+    "top": {
+      "id": "pt_031",
+      "kind": "patient",
+      "coverage": 0.385,
+      "exact": false,
+      "score": 0.664
+    },
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "how do i change my password",
+    "category": "question",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 22,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "where are my unsigned notes?",
+    "category": "question",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 23,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "can i bill for a no show",
+    "category": "question",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 18,
+    "top": null,
+    "runnerUp": null
+  },
+  {
+    "set": "holdout",
+    "q": "what time is liz today",
+    "category": "question",
+    "accepted": [],
+    "expectWeak": true,
+    "queryChars": 18,
+    "top": null,
+    "runnerUp": null
+  }
+]

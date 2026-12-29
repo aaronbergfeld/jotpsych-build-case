@@ -59,6 +59,23 @@ export interface RankInput<T = unknown> {
   candidates: Candidate<T>[];
   now?: Date;
   caps?: Partial<Record<ResultKind, number>>;
+  /** Strong-match rule override (threshold sweep, evals/strength-sweep.ts). Defaults to RANKER. */
+  strength?: Partial<StrengthRule>;
+  /** Letters and digits in the normalized query (spaces excluded), for the short-query guard. */
+  queryChars?: number;
+}
+
+/** The strong/weak rule's parameters. */
+export interface StrengthRule {
+  /** Top must explain at least this share of the query (per kind if given). */
+  minCoverage: number;
+  minCoverageByKind?: Partial<Record<ResultKind, number>>;
+  /** Top must lead the runner-up's score by at least this... */
+  minMargin: number;
+  /** ...unless it is the only exact match (when on). */
+  exactRule: boolean;
+  /** Queries shorter than this (letters and digits) are never strong, exact or not. */
+  minQueryChars: number;
 }
 
 export interface RankOutput<T = unknown> {
@@ -88,6 +105,11 @@ export const RANKER = {
   STRONG_COVERAGE: 0.8,
   /** ...and leads the runner-up by at least this much (or is the only exact match). */
   STRONG_MARGIN: 0.1,
+  /**
+   * A query under 3 letters/digits is never strong (#13): "ma" covers every Maya, Maia, Marcus
+   * and Martínez, so a boost alone decided which chart opened. Enter asks instead.
+   */
+  STRONG_MIN_QUERY_CHARS: 3,
   DEFAULT_CAPS: { patient: 5, page: 3, action: 3 } as Record<ResultKind, number>,
 };
 
@@ -147,11 +169,27 @@ export function compareRanked(a: RankedResult, b: RankedResult): number {
   return a.label.localeCompare(b.label);
 }
 
-export function strengthOf(top: RankedResult | null, runnerUp: RankedResult | null): Strength {
-  if (!top || top.coverage < RANKER.STRONG_COVERAGE) return "weak";
+export const DEFAULT_STRENGTH_RULE: StrengthRule = {
+  minCoverage: RANKER.STRONG_COVERAGE,
+  minMargin: RANKER.STRONG_MARGIN,
+  exactRule: true,
+  minQueryChars: RANKER.STRONG_MIN_QUERY_CHARS,
+};
+
+type StrengthInput = Pick<RankedResult, "kind" | "coverage" | "exact" | "score">;
+
+export function strengthOf(
+  top: StrengthInput | null,
+  runnerUp: StrengthInput | null,
+  rule: Partial<StrengthRule> = {},
+  queryChars?: number,
+): Strength {
+  const r = { ...DEFAULT_STRENGTH_RULE, ...rule };
+  if (queryChars !== undefined && queryChars < r.minQueryChars) return "weak";
+  if (!top || top.coverage < (r.minCoverageByKind?.[top.kind] ?? r.minCoverage)) return "weak";
   if (!runnerUp) return "strong";
-  if (top.exact && !runnerUp.exact) return "strong";
-  return top.score - runnerUp.score >= RANKER.STRONG_MARGIN ? "strong" : "weak";
+  if (r.exactRule && top.exact && !runnerUp.exact) return "strong";
+  return top.score - runnerUp.score >= r.minMargin ? "strong" : "weak";
 }
 
 export function rank<T>(input: RankInput<T>): RankOutput<T> {
@@ -163,7 +201,7 @@ export function rank<T>(input: RankInput<T>): RankOutput<T> {
     .sort(compareRanked);
 
   const top = scored[0] ?? null;
-  const strength = strengthOf(top, scored[1] ?? null);
+  const strength = strengthOf(top, scored[1] ?? null, input.strength, input.queryChars);
 
   const groups: ResultGroup<T>[] = [];
   for (const kind of KIND_ORDER) {

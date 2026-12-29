@@ -17,6 +17,9 @@ export interface GoldenQuery {
   alsoAccept?: string[];
   kind: "page" | "action" | "patient";
   category: string;
+  /** Opening anything directly would be wrong (Enter should ask Jot); expect is then "ask". */
+  expectWeak?: boolean;
+  note?: string;
 }
 
 export interface GoldenSet {
