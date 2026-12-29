@@ -264,12 +264,12 @@ Before #12 only the seed and reindex scripts wrote `patient_grams`, so the demo 
 | 40 (Neon) | 1,147 (28.7) | 0.41–0.43 s | 10 ms (network-bound) | 15 / 270 / 85 / 30 |
 | 1k (local) | 25.0k (25.0) | 2.0 s | 2.0 ms | 2 / 1,930 / 17 / 77 |
 | 10k (local) | 249k (24.9) | 16.6–20.1 s | 1.7–2.0 ms | 2 / 15,900 / 140 / 320 |
-| 100k (local) | ROT100K |
+| 100k (local, batch 2,000) | 2.49M (24.9) | 133 s | 1.3 ms | 27 / 129,100 / 320 / 3,200 |
 
 - The build is the whole cost: ~0.45 ms of CPU per patient (AES decrypt + ~25 HMACs) plus inserting ~25 rows with the df trigger. Batches of 2,000 are ~15% faster than 500.
 - **Projection, from #10's storage numbers (5.8 KB of index per patient on v2):**
   - A 2k-patient practice rotates in ~4 s and briefly holds a second copy of its index (~12 MB).
-  - A 100k-patient outlier holds ~580 MB extra for the duration.
+  - A 100k-patient outlier rotates in ~2 min (measured) and holds ~580 MB extra while it runs. The flip stays a 0.3 s statement, and dropping 2.5M rows is 3.2 s.
   - The 10M-patient fleet (5k practices × 2k) is ~5–6 h of sequential worker time, or minutes with practices in parallel. Every practice rotates independently and search stays up.
   - So yes: per-practice rotation is cheap enough to run routinely (scheduled, or on a suspected key exposure for one practice).
 - **What it doesn't cover:** rotating the master secret itself. All practice keys derive from it, so that is a fleet-wide rotation: the same mechanism, run for every practice, with the new master as a second input to the derivation. Patient-data encryption (`PATIENT_DATA_KEY`) rotation is also separate: envelope keys in a KMS.
