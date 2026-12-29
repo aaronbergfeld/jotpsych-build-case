@@ -1,19 +1,92 @@
-# JotPsych build case
+# JotPsych build case: the Home bar
 
-**Live:** _TBD_ · **Video:** _TBD_
+**Live:** https://jotpsych-build-case.vercel.app (no sign-in; switch clinician and practice in the header) · **Repo:** https://github.com/aaronbergfeld/jotpsych-build-case · **Video:** _TBD_
+
+One input on Home that finds patients, pages and actions as you type, and hands requests and questions to Jot on Enter. It is the smallest version that sits on a foundation the team can keep building on. Everything here runs on synthetic data.
 
 ## Problem
-_Who is the user, what is the pain, what did the discussion actually say (vs. what was asked)?_
+
+JotPsych has a lot of capability that clinicians don't find, and no single place to say what they want.
+
+- **Search is fragmented.**
+  - Seven separate fields find patients, through five different pieces of search code (deck p5).
+  - Home has no search box.
+  - The command palette finds only reports, or the sections of one chart (deck p12).
+- **Patient search can't do what clinicians expect.** Names are stored encrypted and matched by exact hash pieces, so search can't rank results, forgive a misspelling, or match a preferred name (deck p39–40; meeting ~08:50).
+- **Two users feel this differently.**
+  - A **Trialer** opens an empty practice: no patients, no notes, no appointments. A blank search box gives them nothing to act on, and the team called that empty state possibly the most important part (meeting ~33:40–34:50). The underlying worry is that people see JotPsych as only a scribe (meeting ~31:00–33:40).
+  - An **Established practice** wants to reach a patient or page fast. For them the current search is the obstacle (deck p5, p12).
+
+What a quick read misses: the meeting spent most of its time on *what* the bar should find. The harder product question is **when the bar should search and when it should hand off to Jot** (meeting ~14:30–15:10, ~17:27, ~30:12). Get that wrong and you either pay seconds and dollars on every keystroke, or ship a search box that can't handle "send maya a PHQ-9".
 
 ## The bet
-_What I built and why it is the highest-leverage first version for clinicians and for JotPsych._
+
+**One bar, two modes the clinician never picks, on one real index.**
+
+1. **Search on every keystroke.**
+   - Deterministic, ranked and instant: about 26 ms server time on the demo DB, and 13 ms p50 of DB time at 100k patients.
+   - One index holds patients, pages and actions. Each page and action passes its gates (role, plan, feature flag) before ranking.
+   - No model on this path (ADR 0002).
+2. **Ask on Enter**, when the match is weak or the text reads as a request.
+   - One schema-validated model call returns either a short answer, or one **action card**: the action, the patient, and pre-filled values, each showing where it came from.
+   - Opening the card starts the product's *existing* flow, pre-filled. The bar sends and writes nothing.
+3. **An empty bar that adapts to the practice.**
+   - A Trialer sees **Try next**: actions they've never run, from a fixed setup ladder.
+   - An established clinician sees today's patients in visit order, then Recent.
+   - A Suggest/Blank flag runs the A/B test the team asked for (meeting ~38:30).
+
+Why this is the right first version:
+- **It's the routing decision, built for real.** Search vs Jot is the question the team kept returning to. The prototype answers it with a rule that is measured: 44 of 86 golden queries open directly, 0 of them wrong.
+- **It sits on the foundation engineering asked for.** That's a proper search index, not more queries stitched together (meeting ~26:50–27:30). Adding notes or help articles later means adding rows and a ranker weight, not new search code. That meets the team's goal of not having to rebuild it later (meeting ~18:00).
+- **It fixes the PHI constraint instead of working around it.**
+  - A keyed **blind index** of name trigrams lets encrypted names be ranked, typo-tolerant and preferred-name aware.
+  - We then measured how much that index leaks and cut the leak by about 10×. Details are under "Decision: what the blind index leaks".
+- **It's the 80/20 of a clinician's day.**
+  - Reaching today's next patient is one keystroke.
+  - A misspelled or nicknamed patient is still found.
+  - "where do I change insurance" lands on the right settings page.
+  - A request becomes a pre-filled form, never a sent message.
 
 ## What I deliberately left out
+
 | Cut | Why |
 |---|---|
+| Jot executing actions, or rendering forms in a side panel | The team sized the sentence-to-filled-form drawer as extra large (meeting ~09:30–10:18). The deck shows 36 of 131 cataloged actions send something outside JotPsych, and 19 of those can't be undone (deck p47–49). Handing off to the existing flow, pre-filled, gets most of the value with no new write path. Execution is a later step on the same action registry. |
+| Searching note text, documents, template sections and help articles | The team scoped V1 to patients, actions and pages, and flagged content search as a different, much harder ranking problem (meeting ~23:40–25:55). How-to questions go to Ask instead, grounded in page descriptions. |
+| Help-guide answers (article index, answer cards) | The deck's help track needs the published guide indexed (deck p105). Ask answers from registry pages today and says "I don't see that feature" rather than inventing one. |
+| Saved chats rail | Not needed to prove routing (meeting ~10:20–11:40). |
+| Patient focus across pages, and a patient picker inside the bar | Deck p92–93 and p100. Useful, but it's navigation polish on top of the index, not the hard part. |
+| Grid of action buttons on Home; moving the Record button | The team didn't want a giant action grid (meeting ~39:08–39:40). Try next covers discovery with three rows. |
+| Real auth, multi-tenant admin, production key management | A clinician switcher stands in for auth. Keys are env vars, and the KMS and rotation design is in ADR 0001. |
+| Pixel-faithful JotPsych UI | Not graded, and not the hard part. |
+
+## Where I departed from the team, and why
+
+- **Building the index now.** One voice preferred no new search work in V1, using only existing tooling (meeting ~20:40). I built the index, but only for V1's own data (patients, pages, actions). The next additions are then rows, not a rebuild. That serves both the goal of not rebuilding later (meeting ~18:00) and engineering's view that the fix is a proper search index (meeting ~26:50).
+- **Actions are in V1.** The deck's V1 finds pages and patients (deck p105). The meeting scoped V1 as patients, actions and surface areas (meeting ~25:23). I followed the meeting, because Try next and Ask both need actions in the index, and actions are what show a Trialer the product is more than a scribe.
+- **Hand off, don't fill a side panel.** The deck's action track has Jot fill a form in a side panel, with a confirm step and an audit record (deck p94, p105). I stop one step earlier: an action card that opens the existing flow pre-filled. The reasons are the extra-large sizing and the irreversible outbound actions (see Cuts). The card already carries per-value sources, so the deck's version can be built on top later.
+- **The empty bar depends on practice state, not one default.** The deck's default puts the bar over today's cards (deck p99), which assumes a busy practice. A Trialer has no cards, so they get Try next first. An established practice still gets Today first.
+- **Stricter privacy than the PRD asked.**
+  - The PRD allowed sending candidate IDs or labels to the model. Ask sends **no** patient names, IDs, MRNs or dates of birth, only opaque refs (`p1`, `p2`) with the match quality. A test checks this.
+  - The event log never stores raw query text.
+  - The blind index dropped its whole-word and whole-name hashes after the leak simulation.
 
 ## How it works
-_Architecture, data flow, where AI is used and where it isn't._
+```
+keystroke ─▶ /api/search ─▶ one SQL round trip ───────────────────▶ ranker ─▶ grouped results + strength
+               │              ├ patients: keyed trigram hashes (blind index, v2), rarest grams first
+               │              ├ pages/actions: registry_terms (label + aliases), gates checked server-side
+               │              └ boosts: today's appointment, recents
+               └ decrypt ≤50 candidates in process, re-score from plaintext
+
+Enter ─▶ strong match? ── yes ─▶ open it (no model)
+            │ no / reads as a request
+            ▼
+         /api/ask ─▶ name spans → Search → opaque refs ─▶ ONE model call (schema) ─▶ deterministic validation
+                                                                              ├ answer (links visible pages)
+                                                                              ├ action card → /p/<flow>?prefill=…
+                                                                              └ not sure + options (never a guess)
+```
 
 **Patient search (Slice 1).** Patient name, preferred name, and MRN are encrypted app-side (AES-256-GCM, `PATIENT_DATA_KEY`) in `patients.enc`. The index (`patient_grams`) holds only keyed HMACs (`BLIND_INDEX_KEY`, derived per practice) of normalized padded trigrams (index format v2; v1 also stored whole-word and whole-value hashes, dropped after the leak simulation below; ADR 0001). A query is hashed the same way; one Postgres round trip returns trigram overlap, today's appointment, and recents for up to 50 candidates; the server decrypts those, re-scores each from plaintext (`verifyMatches`: shared trigrams, whole words, exact field), and the pure ranker orders them: exact name/MRN first, then text score plus small today/recent boosts (ties go to today's patient). Strong match = top explains >= 80% of the query's trigrams and leads the runner-up by >= 0.1 (or is the only exact match), and never for a query under 3 letters/digits (#13). No model on this path (ADR 0002).
 
@@ -83,10 +156,38 @@ The card's "Open in [flow]" goes to `/p/[key]?patient=&prefill=`, and the stub r
   - Answers are grounded only in registry labels and descriptions, not in help articles.
 
 ## Hard parts & how I handled them
-- Grounding / hallucination:
-- Latency:
-- Cost at scale (tokens × price × notes/day):
-- PHI / HIPAA (synthetic data only here; BAA, logging, retention in prod):
+
+- **Routing, with no model on the keystroke path.**
+  - The strong/weak rule decides whether Enter opens a result or asks Jot.
+  - On the 86 golden queries it makes 0 wrong direct opens.
+  - #13 swept 2,048 settings against a separate held-out set, written by hand and committed before the sweep. It kept the current rule and added a guard: queries under 3 characters never open directly.
+  - Loosening the rule further would save about $14/day in unneeded Asks, but nothing validates it yet (see the #13 section).
+- **Grounding and hallucination.**
+  - The model only picks from what we send: visible actions, visible pages, and opaque patient refs.
+  - Every output is re-checked in code before it becomes a card:
+    - the action exists and passes its gates
+    - the patient ref was one we sent, the patient exists in the practice, and the deterministic name rule agrees
+    - enum and date values are valid
+    - every "you typed" value's quote is really in the text
+  - Any failure becomes "not sure" with options.
+  - The Ask eval had 37 cases and **0 safety violations**: no card with a wrong patient or a gated action.
+- **Latency.**
+  - Search: about 26 ms server time on Neon, most of it the network hop.
+  - At 100k patients the first SQL took 134 ms p50 and 296 ms p95. After tuning it takes 12.6 ms p50 and 33.5 ms p95, with the same accuracy. The fixes were a two-stage rare-gram lookup driven by gram frequencies, a covering index, and no per-candidate rescans.
+  - Ask: about 1.4 s mean and 3.1 s p95, paid only on Enter.
+- **Cost at scale.**
+  - Search costs $0 per keystroke.
+  - Ask costs about $0.0007 per call with prompt caching. At 10 Asks per clinician per day across 10k clinicians that's about $68/day, or about $2k/month. Asks scale with Enter on weak matches, never with typing.
+  - The alias generator costs about $0.01 per full run.
+  - Index storage is about 5.8 KB per patient, so 45–58 GB of index for 10M patients.
+  - Key rotation takes about 1.3 ms per patient.
+  - Prices are assumed list prices for `gpt-5.4-mini` and are configurable through env.
+- **PHI and HIPAA.**
+  - Synthetic data only.
+  - Names are encrypted at rest. The index holds only keyed hashes, with a separate key per practice, and that key can be rotated without downtime.
+  - The model never sees identifiers.
+  - Events store hashes, plus readable text only for zero-result queries that pass an allowlist and a patient-name check.
+  - Production would need a BAA with the model provider, keys in a KMS, `patient_grams` readable only by the search service, and alerts on bulk patient creation (ADR 0001).
 
 ## Quality / evals
 **Search golden set** (`evals/search-golden.json`, 86 queries): 60 clinician phrasings for pages and actions ("superbill", "cms 1500", "add a therapist", "phq9", "fax records", "notes to sign"), 6 canonical labels, and 20 patient queries (names, preferred names, typos, MRNs). Each names the expected id, any other fair answers, and the clinician to run as (one who passes the entry's gate). I wrote the set by hand and committed it before generating any alias. The generator never sees it, and it must never be generated or extended with a model, so the eval isn't contaminated. `pnpm eval:search --label <name>` calls `search()` in process against the real DB and reports top-1 / top-3 per category plus median / p95 serverMs (`evals/results/search-<label>.json`).
@@ -315,9 +416,27 @@ Before #12 only the seed and reindex scripts wrote `patient_grams`, so the demo 
 | How much do trigram hashes still leak to a stronger attacker? | Run a graph-matching attack (published for q-gram Bloom encodings) in `evals/attack/sim.ts`; test a dictionary that also covers rare surnames, plus trigram chaining |
 | Can the strong-match coverage drop to ~0.65–0.7 (half the unneeded Asks)? | Held-out paraphrase probes in the 0.6–0.8 coverage band, then shadow-log the looser rule and compare Enter-then-back-out rates (#13) |
 | Are the Established thresholds (5 patients, 5 appointments) right? | Plot practice counts against Search vs empty-bar usage; also count notes, which this slice doesn't model |
+| Do clinicians trust an action card enough to open it? | Card-open rate and edits to pre-filled values in the flow; values with a high edit rate show which sources are weak |
+| Are the model prices in the cost math right? | They're assumed list prices; check them against the provider's billing for a week of real Ask traffic |
 
 ## Path to production
-_Week 1 vs month 3._
+
+**Week 1**
+- Ship Search behind a flag, to internal practices first, on the existing top-bar and ⌘K entry points.
+- Backfill the blind index from existing encrypted patients with `pnpm reindex`.
+- Wire the event log to the warehouse.
+- Measure the zero-result rate, Enter-then-back-out rate after a direct open, and Ask rate against today's top-bar baseline (deck p105 success measures).
+
+**Month 1**
+- Turn the Suggest/Blank A/B on for new trial practices.
+- Record "action run" on flow *completion*, not on open.
+- Feed weekly zero-result queries into reviewed aliases, using the same generator plus a person approving.
+- Move keys into a KMS and schedule per-practice rotation.
+
+**Month 3**
+- Add help articles and notes to the index as new row types, with their own permission gates and ranker weights.
+- Let Jot's action card fill the deck's side-panel form, with a confirm step and an audit record, starting with reversible, internal-only actions.
+- Expand the action registry from requests that matched no action.
 
 ## Run locally
 ```bash
