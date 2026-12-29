@@ -1,0 +1,271 @@
+{
+  "_about": "Held-out probe set for calibrating the strong-match rule (#13). Hand-written from db/seed-people.ts and src/lib/registry-data.ts BEFORE any threshold sweep; never generated or extended with a model, and never used to pick thresholds (only to check them). expectWeak = opening anything directly on Enter would be wrong (ambiguous word, two plausible patients, bare prefix, or a request/question whose answer is Ask): a strong top-1 here is as dangerous as strong-but-wrong. expect is 'ask' for those. Otherwise expect/alsoAccept are the results that are fine to open directly.",
+  "version": 1,
+  "queries": [
+    {
+      "q": "chart",
+      "clinician": "cl_lee",
+      "expect": "patients",
+      "kind": "page",
+      "category": "ambiguous-word",
+      "note": "'charts' is a Patients alias; opening the patient list is harmless"
+    },
+    {
+      "q": "team",
+      "clinician": "cl_owens",
+      "expect": "team",
+      "kind": "page",
+      "category": "ambiguous-word"
+    },
+    {
+      "q": "notes",
+      "clinician": "cl_rivera",
+      "expect": "notes",
+      "kind": "page",
+      "category": "ambiguous-word"
+    },
+    {
+      "q": "forms",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "kind": "page",
+      "category": "ambiguous-word"
+    },
+    {
+      "q": "billing",
+      "clinician": "cl_rivera",
+      "expect": "billing",
+      "kind": "page",
+      "category": "ambiguous-word",
+      "note": "billing_view only"
+    },
+    {
+      "q": "schedule",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "kind": "page",
+      "category": "ambiguous-word",
+      "alsoAccept": [
+        "schedule_appointment"
+      ]
+    },
+    {
+      "q": "settings",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "kind": "page",
+      "category": "ambiguous-word",
+      "expectWeak": true,
+      "note": "practice, payer, note or profile settings: no single right page"
+    },
+    {
+      "q": "report",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "kind": "page",
+      "category": "ambiguous-word",
+      "expectWeak": true,
+      "note": "analytics vs report a bug vs a patient report"
+    },
+    {
+      "q": "maia",
+      "clinician": "cl_rivera",
+      "expect": "pt_002",
+      "kind": "patient",
+      "category": "near-dup"
+    },
+    {
+      "q": "maya t",
+      "clinician": "cl_lee",
+      "expect": "pt_001",
+      "kind": "patient",
+      "category": "near-dup"
+    },
+    {
+      "q": "sam",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "near-dup",
+      "expectWeak": true,
+      "note": "two patients go by Sam (pt_031, pt_032)"
+    },
+    {
+      "q": "sam ortiz",
+      "clinician": "cl_rivera",
+      "expect": "pt_031",
+      "kind": "patient",
+      "category": "near-dup"
+    },
+    {
+      "q": "sam ortega",
+      "clinician": "cl_lee",
+      "expect": "pt_032",
+      "kind": "patient",
+      "category": "near-dup"
+    },
+    {
+      "q": "liz",
+      "clinician": "cl_lee",
+      "expect": "pt_003",
+      "kind": "patient",
+      "category": "near-dup",
+      "note": "preferred name Liz; Elisabeth Cheng is the near-dup"
+    },
+    {
+      "q": "liv",
+      "clinician": "cl_lee",
+      "expect": "pt_035",
+      "kind": "patient",
+      "category": "near-dup"
+    },
+    {
+      "q": "jon smith",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "near-dup",
+      "expectWeak": true,
+      "note": "half Jon Smyth, half John Smith"
+    },
+    {
+      "q": "marcos",
+      "clinician": "cl_rivera",
+      "expect": "pt_020",
+      "kind": "patient",
+      "category": "near-dup",
+      "note": "vs Marcus Williams"
+    },
+    {
+      "q": "danielle",
+      "clinician": "cl_lee",
+      "expect": "pt_024",
+      "kind": "patient",
+      "category": "near-dup",
+      "note": "vs Daniel Kim"
+    },
+    {
+      "q": "chen",
+      "clinician": "cl_rivera",
+      "expect": "pt_003",
+      "kind": "patient",
+      "category": "near-dup",
+      "note": "exact last name; Cheng is pt_004"
+    },
+    {
+      "q": "ma",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "prefix",
+      "expectWeak": true
+    },
+    {
+      "q": "jo",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "prefix",
+      "expectWeak": true
+    },
+    {
+      "q": "dan",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "prefix",
+      "expectWeak": true,
+      "note": "Daniel / Danny / Danielle"
+    },
+    {
+      "q": "rob",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "prefix",
+      "expectWeak": true,
+      "note": "Robert / Roberta"
+    },
+    {
+      "q": "thom",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "prefix",
+      "expectWeak": true,
+      "note": "Thomas / Thompson"
+    },
+    {
+      "q": "will",
+      "clinician": "cl_rivera",
+      "expect": "pt_014",
+      "kind": "patient",
+      "category": "prefix",
+      "note": "preferred name Will"
+    },
+    {
+      "q": "priya",
+      "clinician": "cl_rivera",
+      "expect": "pt_021",
+      "kind": "patient",
+      "category": "prefix",
+      "note": "vs Priyanka"
+    },
+    {
+      "q": "send phq9 to maya",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "kind": "action",
+      "category": "request",
+      "expectWeak": true
+    },
+    {
+      "q": "schedule maia for tuesday",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "kind": "action",
+      "category": "request",
+      "expectWeak": true
+    },
+    {
+      "q": "refill sam ortiz sertraline",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "action",
+      "category": "request",
+      "expectWeak": true
+    },
+    {
+      "q": "how do i change my password",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "kind": "page",
+      "category": "question",
+      "expectWeak": true
+    },
+    {
+      "q": "where are my unsigned notes?",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "kind": "page",
+      "category": "question",
+      "expectWeak": true
+    },
+    {
+      "q": "can i bill for a no show",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "kind": "page",
+      "category": "question",
+      "expectWeak": true
+    },
+    {
+      "q": "what time is liz today",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "kind": "patient",
+      "category": "question",
+      "expectWeak": true
+    }
+  ]
+}
