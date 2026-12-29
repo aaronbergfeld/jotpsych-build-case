@@ -77,7 +77,7 @@ export function useAsk(practiceId: string, clinicianId: string, onOpen: (r: Sear
       void ask(ctx.query.trim());
       return true;
     },
-    [ask, practiceId, clinicianId],
+    [ask, practiceId, clinicianId, set],
   );
 
   const reset = useCallback(() => {
