@@ -93,6 +93,14 @@ export function Home() {
             <p className="text-xs uppercase tracking-wide text-zinc-400">Opened {opened.kind}</p>
             <p className="font-medium">{opened.label}</p>
             {opened.detail && <p className="text-zinc-500">{opened.detail}</p>}
+            {opened.kind === "patient" && (
+              <Link
+                href={`/patients/${opened.id}/edit?${new URLSearchParams({ practice: practice.id, clinician: clinician.id })}`}
+                className="mt-2 inline-block text-sm font-medium text-indigo-700 hover:underline"
+              >
+                Edit / rename
+              </Link>
+            )}
             <p className="mt-2 text-xs text-zinc-400">
               The chart itself is out of scope for this prototype. Opening it records a Recent, which boosts it in
               later searches.

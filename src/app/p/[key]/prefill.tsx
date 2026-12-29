@@ -9,6 +9,19 @@ const Prefill = z.record(z.string(), z.object({ v: z.string().max(200), s: z.enu
 
 const SOURCE_LABEL = { typed: "you typed", patient_record: "patient record", default: "default", inferred: "Jot inferred" } as const;
 
+/** An Ask card's name slot ("Jane Q Doe") split into first and last name for Create patient. */
+export function prefillName(prefill: string | null): { firstName?: string; lastName?: string } {
+  try {
+    const parsed = Prefill.safeParse(prefill ? JSON.parse(prefill) : {});
+    const name = parsed.success ? parsed.data.name?.v.trim().replace(/\s+/g, " ") : undefined;
+    if (!name) return {};
+    const i = name.lastIndexOf(" ");
+    return i > 0 ? { firstName: name.slice(0, i), lastName: name.slice(i + 1) } : { firstName: name };
+  } catch {
+    return {};
+  }
+}
+
 export async function PrefillPanel({ actionKey, practiceId, patientId, prefill }: { actionKey: string; practiceId: string | null; patientId: string | null; prefill: string | null }) {
   if (!patientId && !prefill) return null;
   const spec = actionSpec(actionKey);
