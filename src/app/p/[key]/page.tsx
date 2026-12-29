@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { gateFailure, getClinicianContext, getEntry } from "@/lib/registry";
 import { recordActionRun } from "@/lib/action-history";
-import { PrefillPanel } from "./prefill";
+import { PatientForm } from "@/components/patient-form";
+import { PrefillPanel, prefillName } from "./prefill";
 
 // Stub of an existing JotPsych page or flow, opened from the Home bar. Real flows are out of
 // scope; this proves the target resolves and that the gate is enforced here too, not only in
@@ -48,6 +49,22 @@ async function Stub({ params, searchParams }: Pick<PageProps<"/p/[key]">, "param
   // Opening an action's flow past its gate counts as running it: it drops off Try next.
   // Idempotent within a few seconds, so a refresh or re-render isn't a second run.
   if (entry.kind === "action" && ctx) await recordActionRun(ctx.practiceId, ctx.clinicianId, entry.key);
+  // Create patient is a real flow (#12): it writes the patient and its index rows in one
+  // transaction. Pre-filled from an Ask card's name slot when there is one.
+  if (entry.key === "create_patient" && ctx) {
+    return (
+      <div className="rounded-xl border border-zinc-200 bg-white p-6">
+        <p className="text-xs uppercase tracking-wide text-zinc-400">Action</p>
+        <h1 className="text-2xl font-semibold">{entry.label}</h1>
+        <p className="text-zinc-500">Searchable from the Home bar as soon as it&apos;s saved. An MRN is assigned.</p>
+        <PatientForm
+          practiceId={ctx.practiceId}
+          clinicianId={ctx.clinicianId}
+          defaults={prefillName(typeof sp.prefill === "string" ? sp.prefill : null)}
+        />
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-6">
       <p className="text-xs uppercase tracking-wide text-zinc-400">{entry.kind === "page" ? "Page" : "Action"}</p>

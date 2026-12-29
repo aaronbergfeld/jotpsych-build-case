@@ -230,6 +230,52 @@ Results are in `evals/results/attack-sim.json`. Each cell is the % of patients w
   - `patient_grams` readable only by the search service
   - alerts on bulk patient creation (ADR 0001)
 
+## Index freshness and key rotation (#12)
+Before #12 only the seed and reindex scripts wrote `patient_grams`, so the demo never faced the production problem: the index must change in the same instant as the patient.
+
+**Create and rename, for real.**
+- Create patient (`/p/create_patient`, from the bar or an Ask card) is now a small form. It's pre-filled from the card's `name` slot. Rename lives at `/patients/[id]/edit`, linked from the opened patient card.
+- Both go through one gate-checked server action (`edit_patients`, checked server-side). `src/lib/patient-write.ts` encrypts the patient and writes its index rows in **one transaction**. That's the Neon HTTP driver's non-interactive `sql.transaction([...])`, one round trip.
+  - Create is three statements: lock versions, insert patient, insert grams. Rename is four: lock, update, delete all of the patient's grams, insert the new ones.
+  - The app assigns an MRN from a sequence. MRNs are encrypted, so SQL can't compute `max()`.
+- Result: a misspelled search finds a new patient straight after the save, and a renamed patient's old name stops matching. Both are tested on a real DB.
+- Measured on Neon from a laptop: create ~47 ms, rename ~50 ms (two HTTP round trips: one read of key versions + MRN, then the transaction).
+
+**Key rotation, no downtime** (`pnpm rotate-key --practice <id>`, `src/lib/key-rotation.ts`):
+- Each index row carries a `key_version`. Version 1 is the old key, so existing rows stayed valid with no re-index. Version n is `HMAC(master, "practice:<id>:v<n>")`.
+- Each practice has `index_key_version`, which search reads, and `index_key_next`, which is set only while a rotation runs.
+- Phases (all state is in the DB, and each phase is idempotent):
+  1. **start**: set `next = current + 1`.
+  2. **build**: in batches of 500 patients, lock them `FOR SHARE`, delete their next-version rows, and write fresh ones from the decrypted patient.
+  3. **flip**: one `UPDATE`, under the practice row lock, and only after checking that every patient has next-version rows.
+  4. **drop**: one `DELETE` of every other version's rows.
+- **No window where search misses a patient.**
+  - Search hashes the query under the version it last saw and the next one. One SQL statement keeps only the grams of the version that is current at that moment, so it sees all-old or all-new. That costs no extra round trip. A hint two rotations stale costs one retry (tested).
+  - Writes hash under current and current+1. Their first statement (`lock_index_versions`) holds the practice row `FOR SHARE`, so a start or flip can't interleave with them. Mid-rotation they write both versions.
+  - A rename that races a build batch waits on the batch's row lock, then rewrites both versions itself.
+- **Crash-safe**: a re-run finishes whatever is unfinished (`next` set → build, flip, drop; leftover old rows → drop) and starts a new rotation only from a clean state. Tests crash it mid-build, after the build, and after the flip.
+- **gram_df is keyed by version**, so the df-driven probe (#10) counts only the current version. The tests check df against `count(*)` after every create, rename and rotation step.
+- The rotation never deletes patients, so it avoids #10's slow path, where a cascade delete fires the df trigger once per patient. The drop is a single `DELETE ... WHERE key_version <> current`, so the statement-level trigger adjusts df once from the transition table: 249k rows in 0.3–0.4 s at 10k patients. Re-seeding the same practice through cascade deletes took 160 s.
+
+**Cost** (`pnpm bench:rotate` on the local bench Postgres; the 40-patient row is a throwaway practice on the shared Neon DB, rotated from a laptop):
+
+| patients | rows written (per patient) | rotation time | per patient | phases (start / build / flip / drop, ms) |
+|---|---|---|---|---|
+| 40 (Neon) | 1,147 (28.7) | 0.41–0.43 s | 10 ms (network-bound) | 15 / 270 / 85 / 30 |
+| 1k (local) | 25.0k (25.0) | 2.0 s | 2.0 ms | 2 / 1,930 / 17 / 77 |
+| 10k (local) | 249k (24.9) | 16.6–20.1 s | 1.7–2.0 ms | 2 / 15,900 / 140 / 320 |
+| 100k (local, batch 2,000) | 2.49M (24.9) | 133 s | 1.3 ms | 27 / 129,100 / 320 / 3,200 |
+
+- The build is the whole cost: ~0.45 ms of CPU per patient (AES decrypt + ~25 HMACs) plus inserting ~25 rows with the df trigger. Batches of 2,000 are ~15% faster than 500.
+- **Projection, from #10's storage numbers (5.8 KB of index per patient on v2):**
+  - A 2k-patient practice rotates in ~4 s and briefly holds a second copy of its index (~12 MB).
+  - A 100k-patient outlier rotates in ~2 min (measured) and holds ~580 MB extra while it runs. The flip stays a 0.3 s statement, and dropping 2.5M rows is 3.2 s.
+  - The 10M-patient fleet (5k practices × 2k) is ~5–6 h of sequential worker time, or minutes with practices in parallel. Every practice rotates independently and search stays up.
+  - So yes: per-practice rotation is cheap enough to run routinely (scheduled, or on a suspected key exposure for one practice).
+- **What it doesn't cover:** rotating the master secret itself. All practice keys derive from it, so that is a fleet-wide rotation: the same mechanism, run for every practice, with the new master as a second input to the derivation. Patient-data encryption (`PATIENT_DATA_KEY`) rotation is also separate: envelope keys in a KMS.
+
+**Shipping on the shared DB:** migration `0004_index_key_rotation.sql` is additive. New columns have defaults, both primary keys keep their old prefix, and the trigger functions keep their names. Code from before #12 kept working on it: old writes land as version 1, which is the only version until a rotation runs. It was applied before this code deployed, and `pnpm eval:search` was unchanged afterwards (62/86 top-1, 0 strong-but-wrong). Rotating `pr_lakeside` is done after the deploy, so the old code never sees a flipped practice.
+
 ## Open questions & how I'd find out
 | Unknown | How I'd resolve it |
 |---|---|
@@ -247,10 +293,11 @@ cp .env.example .env.local   # add OPENAI_API_KEY, DATABASE_URL, BLIND_INDEX_KEY
 pnpm install
 pnpm db:migrate && pnpm db:seed   # idempotent; seed is synthetic and re-runnable (also seeds the registry)
 pnpm db:seed:registry             # registry only; keeps generated aliases, replaces hand-written ones
-pnpm test                         # unit tests (vitest)
+pnpm test                         # unit tests (vitest); with DATABASE_URL set, also the #12 live tests on a throwaway practice
 pnpm eval:search --label before   # search golden set against the DB
 pnpm attack:sim                   # blind-index leak simulation, in memory, synthetic (~12 min; --n 5000 --quick for a fast pass)
 pnpm reindex --format v2 --dry-run   # rebuild patient_grams from encrypted patients (drop --dry-run to write)
+pnpm rotate-key --practice pr_lakeside --status   # index key version and rows per version; drop --status to rotate (re-run finishes a crashed run)
 pnpm aliases:generate --dry-run   # propose aliases, write evals/results/aliases-proposed.json for review
 pnpm aliases:generate --apply     # write the reviewed file (no model call); omit both flags to propose + write
 pnpm dev
@@ -259,6 +306,7 @@ pnpm dev
 docker run -d --name jp-bench -e POSTGRES_PASSWORD=bench -p 55432:5432 postgres:17 -c shared_buffers=256MB -c work_mem=16MB
 pnpm bench:seed --n 1000,10000,100000   # ~3 min at 100k; BENCH_DATABASE_URL overrides the default localhost:55432
 pnpm bench:search --label after         # add --n 100000, --pre/--cap/--min to sweep the tuning
+pnpm bench:rotate --n 1000,10000        # key rotation cost (rotates the bench practices; --batch 2000)
 docker rm -f jp-bench                   # clean up
 ```
 The seed must run with the same `BLIND_INDEX_KEY` / `PATIENT_DATA_KEY` as the deployment that reads it (prod, preview, and dev share one Neon database here).

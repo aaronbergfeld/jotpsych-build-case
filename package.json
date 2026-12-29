@@ -18,7 +18,9 @@
     "bench:seed": "tsx bench/seed.ts",
     "bench:search": "tsx bench/search.ts",
     "attack:sim": "tsx evals/attack/sim.ts",
-    "reindex": "tsx --env-file-if-exists=.env.local scripts/reindex.ts"
+    "reindex": "tsx --env-file-if-exists=.env.local scripts/reindex.ts",
+    "rotate-key": "tsx --env-file-if-exists=.env.local scripts/rotate-key.ts",
+    "bench:rotate": "tsx bench/rotate.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.145",
