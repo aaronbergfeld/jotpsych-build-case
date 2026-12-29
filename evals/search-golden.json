@@ -1,0 +1,641 @@
+{
+  "_about": "Search golden set. Every query here was written by hand BEFORE any alias was generated, and is never shown to the model (the alias generator only sees each entry's label, description, kind and existing aliases). Do not generate, paraphrase or extend these with a model: that would contaminate the eval. expect = the result id that should rank first (registry key, or patient id from db/seed.ts); alsoAccept = other ids that are a fair answer. clinician = who runs the query (practice comes from src/lib/demo.ts); each can see the expected entry. Categories: label (canonical names, sanity), phrasing (clinician wording for pages and actions), patient-name / patient-preferred / patient-typo / patient-mrn.",
+  "version": 1,
+  "queries": [
+    {
+      "q": "patients",
+      "clinician": "cl_rivera",
+      "expect": "patients",
+      "kind": "page",
+      "category": "label"
+    },
+    {
+      "q": "billing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "label"
+    },
+    {
+      "q": "send form",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "kind": "action",
+      "category": "label"
+    },
+    {
+      "q": "schedule appointment",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "kind": "action",
+      "category": "label"
+    },
+    {
+      "q": "lab orders",
+      "clinician": "cl_rivera",
+      "expect": "lab_orders",
+      "kind": "page",
+      "category": "label"
+    },
+    {
+      "q": "practice analytics",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "kind": "page",
+      "category": "label"
+    },
+    {
+      "q": "superbill",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "phrasing",
+      "alsoAccept": [
+        "create_claim"
+      ]
+    },
+    {
+      "q": "cpt codes",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "copay",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "outstanding balance",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "remittance",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "insurance",
+      "clinician": "cl_owens",
+      "expect": "payer_settings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "payer list",
+      "clinician": "cl_owens",
+      "expect": "payer_settings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "add a therapist",
+      "clinician": "cl_owens",
+      "expect": "invite_team_member",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "onboard new clinician",
+      "clinician": "cl_owens",
+      "expect": "invite_team_member",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "user roles",
+      "clinician": "cl_owens",
+      "expect": "team",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "npi number",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "office address",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "tax id",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "cancel subscription",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "add seats",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "update credit card",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "submit to insurance",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "cms 1500",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "bill a session",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "no show rate",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "productivity report",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "link my ehr",
+      "clinician": "cl_owens",
+      "expect": "connect_ehr",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "integrations"
+      ]
+    },
+    {
+      "q": "google calendar",
+      "clinician": "cl_owens",
+      "expect": "integrations",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "my calendar",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "todays appointments",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "phq9",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "kind": "page",
+      "category": "phrasing",
+      "alsoAccept": [
+        "send_form"
+      ]
+    },
+    {
+      "q": "gad7",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "kind": "page",
+      "category": "phrasing",
+      "alsoAccept": [
+        "send_form"
+      ]
+    },
+    {
+      "q": "assessments",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "kind": "page",
+      "category": "phrasing",
+      "alsoAccept": [
+        "send_form"
+      ]
+    },
+    {
+      "q": "send phq9",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "intake packet",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "forms_library"
+      ]
+    },
+    {
+      "q": "start recording",
+      "clinician": "cl_rivera",
+      "expect": "record_session",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "dictate",
+      "clinician": "cl_rivera",
+      "expect": "record_session",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "begin session",
+      "clinician": "cl_lee",
+      "expect": "record_session",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "ambient scribe",
+      "clinician": "cl_lee",
+      "expect": "record_session",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "notes to sign",
+      "clinician": "cl_rivera",
+      "expect": "notes",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "incomplete notes",
+      "clinician": "cl_lee",
+      "expect": "notes",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "fax records",
+      "clinician": "cl_lee",
+      "expect": "upload_prior_notes",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "import old charts",
+      "clinician": "cl_lee",
+      "expect": "upload_prior_notes",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "treatment goals",
+      "clinician": "cl_lee",
+      "expect": "treatment_plans",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "master treatment plan",
+      "clinician": "cl_lee",
+      "expect": "treatment_plans",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "soap note format",
+      "clinician": "cl_lee",
+      "expect": "templates",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "make a new template",
+      "clinician": "cl_lee",
+      "expect": "create_template",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "refill request",
+      "clinician": "cl_rivera",
+      "expect": "write_prescription",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "prescriptions"
+      ]
+    },
+    {
+      "q": "e prescribe",
+      "clinician": "cl_rivera",
+      "expect": "write_prescription",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "prescriptions"
+      ]
+    },
+    {
+      "q": "med list",
+      "clinician": "cl_rivera",
+      "expect": "prescriptions",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "check lithium",
+      "clinician": "cl_rivera",
+      "expect": "order_lab",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "lab_orders"
+      ]
+    },
+    {
+      "q": "cbc",
+      "clinician": "cl_rivera",
+      "expect": "order_lab",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "lab_orders"
+      ]
+    },
+    {
+      "q": "book follow up",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "reschedule",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "kind": "action",
+      "category": "phrasing",
+      "alsoAccept": [
+        "schedule"
+      ]
+    },
+    {
+      "q": "new intake",
+      "clinician": "cl_lee",
+      "expect": "create_patient",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "register client",
+      "clinician": "cl_lee",
+      "expect": "create_patient",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "shorter notes",
+      "clinician": "cl_lee",
+      "expect": "note_preferences",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "note tone",
+      "clinician": "cl_lee",
+      "expect": "note_preferences",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "change password",
+      "clinician": "cl_lee",
+      "expect": "profile",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "e signature",
+      "clinician": "cl_rivera",
+      "expect": "profile",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "session audio",
+      "clinician": "cl_lee",
+      "expect": "recordings",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "report a bug",
+      "clinician": "cl_lee",
+      "expect": "help",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "upgrade to pro",
+      "clinician": "cl_hale",
+      "expect": "subscription",
+      "kind": "page",
+      "category": "phrasing"
+    },
+    {
+      "q": "add first patient",
+      "clinician": "cl_hale",
+      "expect": "create_patient",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "invite my colleague",
+      "clinician": "cl_hale",
+      "expect": "invite_team_member",
+      "kind": "action",
+      "category": "phrasing"
+    },
+    {
+      "q": "maya",
+      "clinician": "cl_rivera",
+      "expect": "pt_001",
+      "kind": "patient",
+      "category": "patient-name"
+    },
+    {
+      "q": "maia patel",
+      "clinician": "cl_rivera",
+      "expect": "pt_002",
+      "kind": "patient",
+      "category": "patient-name"
+    },
+    {
+      "q": "elisabeth cheng",
+      "clinician": "cl_rivera",
+      "expect": "pt_004",
+      "kind": "patient",
+      "category": "patient-name"
+    },
+    {
+      "q": "jon smyth",
+      "clinician": "cl_rivera",
+      "expect": "pt_010",
+      "kind": "patient",
+      "category": "patient-name"
+    },
+    {
+      "q": "liz chen",
+      "clinician": "cl_rivera",
+      "expect": "pt_003",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "kate obrien",
+      "clinician": "cl_rivera",
+      "expect": "pt_005",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "alex gutierrez",
+      "clinician": "cl_rivera",
+      "expect": "pt_007",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "sasha",
+      "clinician": "cl_rivera",
+      "expect": "pt_008",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "jack smithers",
+      "clinician": "cl_rivera",
+      "expect": "pt_011",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "bobby johnson",
+      "clinician": "cl_rivera",
+      "expect": "pt_012",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "teddy brooks",
+      "clinician": "cl_rivera",
+      "expect": "pt_025",
+      "kind": "patient",
+      "category": "patient-preferred"
+    },
+    {
+      "q": "katherine obrian",
+      "clinician": "cl_rivera",
+      "expect": "pt_005",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "siobahn murphy",
+      "clinician": "cl_rivera",
+      "expect": "pt_016",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "chloe dubois",
+      "clinician": "cl_rivera",
+      "expect": "pt_017",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "thomas brooks",
+      "clinician": "cl_rivera",
+      "expect": "pt_026",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "fatima hasan",
+      "clinician": "cl_rivera",
+      "expect": "pt_030",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "lindquist",
+      "clinician": "cl_rivera",
+      "expect": "pt_033",
+      "kind": "patient",
+      "category": "patient-typo"
+    },
+    {
+      "q": "4821137",
+      "clinician": "cl_rivera",
+      "expect": "pt_001",
+      "kind": "patient",
+      "category": "patient-mrn"
+    },
+    {
+      "q": "4822644",
+      "clinician": "cl_rivera",
+      "expect": "pt_012",
+      "kind": "patient",
+      "category": "patient-mrn"
+    },
+    {
+      "q": "4825110",
+      "clinician": "cl_rivera",
+      "expect": "pt_030",
+      "kind": "patient",
+      "category": "patient-mrn"
+    }
+  ]
+}
