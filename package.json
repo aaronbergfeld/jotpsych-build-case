@@ -10,7 +10,9 @@
     "test": "vitest run",
     "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local db/seed.ts && pnpm db:seed:registry",
-    "db:seed:registry": "tsx --env-file-if-exists=.env.local db/seed-registry.ts"
+    "db:seed:registry": "tsx --env-file-if-exists=.env.local db/seed-registry.ts",
+    "eval:search": "tsx --env-file-if-exists=.env.local evals/search-eval.ts",
+    "aliases:generate": "tsx --env-file-if-exists=.env.local scripts/generate-aliases.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.145",

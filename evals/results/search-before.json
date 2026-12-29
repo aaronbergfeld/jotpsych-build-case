@@ -1,0 +1,1230 @@
+{
+  "label": "before",
+  "at": "2026-12-29T17:04:34.846Z",
+  "n": 86,
+  "overall": {
+    "n": 86,
+    "top1": 50,
+    "top3": 52
+  },
+  "byCategory": {
+    "label": {
+      "n": 6,
+      "top1": 6,
+      "top3": 6
+    },
+    "phrasing": {
+      "n": 60,
+      "top1": 24,
+      "top3": 26
+    },
+    "patient-name": {
+      "n": 4,
+      "top1": 4,
+      "top3": 4
+    },
+    "patient-preferred": {
+      "n": 7,
+      "top1": 7,
+      "top3": 7
+    },
+    "patient-typo": {
+      "n": 6,
+      "top1": 6,
+      "top3": 6
+    },
+    "patient-mrn": {
+      "n": 3,
+      "top1": 3,
+      "top3": 3
+    }
+  },
+  "latency": {
+    "medianMs": 25.7,
+    "p95Ms": 28.6
+  },
+  "outcomes": [
+    {
+      "q": "patients",
+      "category": "label",
+      "clinician": "cl_rivera",
+      "expect": "patients",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "patients",
+        "create_patient",
+        "pt_002"
+      ],
+      "strength": "strong",
+      "serverMs": 27.4
+    },
+    {
+      "q": "billing",
+      "category": "label",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "billing"
+      ],
+      "strength": "strong",
+      "serverMs": 26.6
+    },
+    {
+      "q": "send form",
+      "category": "label",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "send_form"
+      ],
+      "strength": "strong",
+      "serverMs": 25.7
+    },
+    {
+      "q": "schedule appointment",
+      "category": "label",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule_appointment"
+      ],
+      "strength": "strong",
+      "serverMs": 27.5
+    },
+    {
+      "q": "lab orders",
+      "category": "label",
+      "clinician": "cl_rivera",
+      "expect": "lab_orders",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "lab_orders",
+        "order_lab"
+      ],
+      "strength": "strong",
+      "serverMs": 23.6
+    },
+    {
+      "q": "practice analytics",
+      "category": "label",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "analytics"
+      ],
+      "strength": "strong",
+      "serverMs": 37.7
+    },
+    {
+      "q": "superbill",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "create_claim",
+        "billing"
+      ],
+      "strength": "weak",
+      "serverMs": 26.8
+    },
+    {
+      "q": "cpt codes",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "billing"
+      ],
+      "strength": "strong",
+      "serverMs": 28.3
+    },
+    {
+      "q": "copay",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 27.3
+    },
+    {
+      "q": "outstanding balance",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26.8
+    },
+    {
+      "q": "remittance",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "billing",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 24.9
+    },
+    {
+      "q": "insurance",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "payer_settings",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "payer_settings",
+        "create_claim"
+      ],
+      "strength": "strong",
+      "serverMs": 24.9
+    },
+    {
+      "q": "payer list",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "payer_settings",
+      "rank": 2,
+      "top1": false,
+      "top3": true,
+      "got": [
+        "patients",
+        "payer_settings"
+      ],
+      "strength": "weak",
+      "serverMs": 26.7
+    },
+    {
+      "q": "add a therapist",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "invite_team_member",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26
+    },
+    {
+      "q": "onboard new clinician",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "invite_team_member",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.8
+    },
+    {
+      "q": "user roles",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "team",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 24.4
+    },
+    {
+      "q": "npi number",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26.1
+    },
+    {
+      "q": "office address",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 24.3
+    },
+    {
+      "q": "tax id",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "practice_settings",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.3
+    },
+    {
+      "q": "cancel subscription",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "subscription"
+      ],
+      "strength": "weak",
+      "serverMs": 27.1
+    },
+    {
+      "q": "add seats",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 24.6
+    },
+    {
+      "q": "update credit card",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "subscription",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26.3
+    },
+    {
+      "q": "submit to insurance",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 27.7
+    },
+    {
+      "q": "cms 1500",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 22.1
+    },
+    {
+      "q": "bill a session",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "create_claim",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 28.1
+    },
+    {
+      "q": "no show rate",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.4
+    },
+    {
+      "q": "productivity report",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "analytics",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26.1
+    },
+    {
+      "q": "link my ehr",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "connect_ehr",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 23.3
+    },
+    {
+      "q": "google calendar",
+      "category": "phrasing",
+      "clinician": "cl_owens",
+      "expect": "integrations",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 26
+    },
+    {
+      "q": "my calendar",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule"
+      ],
+      "strength": "weak",
+      "serverMs": 26.9
+    },
+    {
+      "q": "todays appointments",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule"
+      ],
+      "strength": "weak",
+      "serverMs": 25.7
+    },
+    {
+      "q": "phq9",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "forms_library",
+        "send_form"
+      ],
+      "strength": "weak",
+      "serverMs": 24.6
+    },
+    {
+      "q": "gad7",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "forms_library",
+        "send_form"
+      ],
+      "strength": "weak",
+      "serverMs": 23.6
+    },
+    {
+      "q": "assessments",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "forms_library",
+        "send_form"
+      ],
+      "strength": "strong",
+      "serverMs": 26.1
+    },
+    {
+      "q": "send phq9",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "send_form"
+      ],
+      "strength": "strong",
+      "serverMs": 21.8
+    },
+    {
+      "q": "intake packet",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "send_form",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "create_patient"
+      ],
+      "strength": "weak",
+      "serverMs": 25.3
+    },
+    {
+      "q": "start recording",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "record_session",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "record_session",
+        "recordings"
+      ],
+      "strength": "strong",
+      "serverMs": 25.3
+    },
+    {
+      "q": "dictate",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "record_session",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "record_session",
+        "recordings"
+      ],
+      "strength": "strong",
+      "serverMs": 24.4
+    },
+    {
+      "q": "begin session",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "record_session",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "schedule_appointment"
+      ],
+      "strength": "weak",
+      "serverMs": 26.1
+    },
+    {
+      "q": "ambient scribe",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "record_session",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 29.2
+    },
+    {
+      "q": "notes to sign",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "notes",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 21.4
+    },
+    {
+      "q": "incomplete notes",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "notes",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.2
+    },
+    {
+      "q": "fax records",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "upload_prior_notes",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "upload_prior_notes"
+      ],
+      "strength": "weak",
+      "serverMs": 26.1
+    },
+    {
+      "q": "import old charts",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "upload_prior_notes",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.4
+    },
+    {
+      "q": "treatment goals",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "treatment_plans",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "treatment_plans"
+      ],
+      "strength": "weak",
+      "serverMs": 26.3
+    },
+    {
+      "q": "master treatment plan",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "treatment_plans",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "treatment_plans"
+      ],
+      "strength": "weak",
+      "serverMs": 26.3
+    },
+    {
+      "q": "soap note format",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "templates",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "templates"
+      ],
+      "strength": "weak",
+      "serverMs": 26.4
+    },
+    {
+      "q": "make a new template",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "create_template",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "create_template"
+      ],
+      "strength": "weak",
+      "serverMs": 25.2
+    },
+    {
+      "q": "refill request",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "write_prescription",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 23
+    },
+    {
+      "q": "e prescribe",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "write_prescription",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "write_prescription",
+        "prescriptions"
+      ],
+      "strength": "strong",
+      "serverMs": 26.2
+    },
+    {
+      "q": "med list",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "prescriptions",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_033",
+        "pt_029"
+      ],
+      "strength": "weak",
+      "serverMs": 25.7
+    },
+    {
+      "q": "check lithium",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "order_lab",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_003"
+      ],
+      "strength": "weak",
+      "serverMs": 25.1
+    },
+    {
+      "q": "cbc",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "order_lab",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 20.2
+    },
+    {
+      "q": "book follow up",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule_appointment"
+      ],
+      "strength": "weak",
+      "serverMs": 20.3
+    },
+    {
+      "q": "reschedule",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "schedule_appointment",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule",
+        "schedule_appointment"
+      ],
+      "strength": "weak",
+      "serverMs": 24.9
+    },
+    {
+      "q": "new intake",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "create_patient",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "create_patient",
+        "send_form",
+        "forms_library"
+      ],
+      "strength": "strong",
+      "serverMs": 26.9
+    },
+    {
+      "q": "register client",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "create_patient",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.2
+    },
+    {
+      "q": "shorter notes",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "note_preferences",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 24.8
+    },
+    {
+      "q": "note tone",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "note_preferences",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "templates"
+      ],
+      "strength": "weak",
+      "serverMs": 39.4
+    },
+    {
+      "q": "change password",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "profile",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 21
+    },
+    {
+      "q": "e signature",
+      "category": "phrasing",
+      "clinician": "cl_rivera",
+      "expect": "profile",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "profile"
+      ],
+      "strength": "strong",
+      "serverMs": 25.2
+    },
+    {
+      "q": "session audio",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "recordings",
+      "rank": 3,
+      "top1": false,
+      "top3": true,
+      "got": [
+        "record_session",
+        "schedule_appointment",
+        "recordings"
+      ],
+      "strength": "weak",
+      "serverMs": 33.6
+    },
+    {
+      "q": "report a bug",
+      "category": "phrasing",
+      "clinician": "cl_lee",
+      "expect": "help",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 23.5
+    },
+    {
+      "q": "upgrade to pro",
+      "category": "phrasing",
+      "clinician": "cl_hale",
+      "expect": "subscription",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 25.3
+    },
+    {
+      "q": "add first patient",
+      "category": "phrasing",
+      "clinician": "cl_hale",
+      "expect": "create_patient",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "create_patient"
+      ],
+      "strength": "weak",
+      "serverMs": 25.5
+    },
+    {
+      "q": "invite my colleague",
+      "category": "phrasing",
+      "clinician": "cl_hale",
+      "expect": "invite_team_member",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "invite_team_member"
+      ],
+      "strength": "strong",
+      "serverMs": 19.7
+    },
+    {
+      "q": "maya",
+      "category": "patient-name",
+      "clinician": "cl_rivera",
+      "expect": "pt_001",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_001",
+        "pt_020",
+        "pt_002"
+      ],
+      "strength": "strong",
+      "serverMs": 19.3
+    },
+    {
+      "q": "maia patel",
+      "category": "patient-name",
+      "clinician": "cl_rivera",
+      "expect": "pt_002",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_002"
+      ],
+      "strength": "strong",
+      "serverMs": 28.4
+    },
+    {
+      "q": "elisabeth cheng",
+      "category": "patient-name",
+      "clinician": "cl_rivera",
+      "expect": "pt_004",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_004",
+        "pt_003"
+      ],
+      "strength": "strong",
+      "serverMs": 24.2
+    },
+    {
+      "q": "jon smyth",
+      "category": "patient-name",
+      "clinician": "cl_rivera",
+      "expect": "pt_010",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_010",
+        "pt_009",
+        "pt_011"
+      ],
+      "strength": "strong",
+      "serverMs": 25.8
+    },
+    {
+      "q": "liz chen",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_003",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_003",
+        "pt_004"
+      ],
+      "strength": "strong",
+      "serverMs": 25.8
+    },
+    {
+      "q": "kate obrien",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_005",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_005"
+      ],
+      "strength": "strong",
+      "serverMs": 24.2
+    },
+    {
+      "q": "alex gutierrez",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_007",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_007",
+        "pt_008"
+      ],
+      "strength": "strong",
+      "serverMs": 27
+    },
+    {
+      "q": "sasha",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_008",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_008",
+        "pt_032",
+        "pt_031"
+      ],
+      "strength": "strong",
+      "serverMs": 25.1
+    },
+    {
+      "q": "jack smithers",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_011",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_011",
+        "pt_009"
+      ],
+      "strength": "strong",
+      "serverMs": 27.1
+    },
+    {
+      "q": "bobby johnson",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_012",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_012"
+      ],
+      "strength": "strong",
+      "serverMs": 23.9
+    },
+    {
+      "q": "teddy brooks",
+      "category": "patient-preferred",
+      "clinician": "cl_rivera",
+      "expect": "pt_025",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_025",
+        "pt_026"
+      ],
+      "strength": "strong",
+      "serverMs": 25.7
+    },
+    {
+      "q": "katherine obrian",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_005",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_005"
+      ],
+      "strength": "strong",
+      "serverMs": 25.1
+    },
+    {
+      "q": "siobahn murphy",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_016",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_016"
+      ],
+      "strength": "weak",
+      "serverMs": 26.3
+    },
+    {
+      "q": "chloe dubois",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_017",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_017"
+      ],
+      "strength": "strong",
+      "serverMs": 24.6
+    },
+    {
+      "q": "thomas brooks",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_026",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_026",
+        "pt_025"
+      ],
+      "strength": "strong",
+      "serverMs": 26.2
+    },
+    {
+      "q": "fatima hasan",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_030",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_030"
+      ],
+      "strength": "strong",
+      "serverMs": 24.3
+    },
+    {
+      "q": "lindquist",
+      "category": "patient-typo",
+      "clinician": "cl_rivera",
+      "expect": "pt_033",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_033"
+      ],
+      "strength": "weak",
+      "serverMs": 25.7
+    },
+    {
+      "q": "4821137",
+      "category": "patient-mrn",
+      "clinician": "cl_rivera",
+      "expect": "pt_001",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_001",
+        "pt_003",
+        "pt_005"
+      ],
+      "strength": "strong",
+      "serverMs": 22.8
+    },
+    {
+      "q": "4822644",
+      "category": "patient-mrn",
+      "clinician": "cl_rivera",
+      "expect": "pt_012",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_012",
+        "pt_003",
+        "pt_001"
+      ],
+      "strength": "strong",
+      "serverMs": 25.9
+    },
+    {
+      "q": "4825110",
+      "category": "patient-mrn",
+      "clinician": "cl_rivera",
+      "expect": "pt_030",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_030",
+        "pt_032",
+        "pt_031"
+      ],
+      "strength": "strong",
+      "serverMs": 28.6
+    }
+  ]
+}

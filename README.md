@@ -36,6 +36,12 @@ _Architecture, data flow, where AI is used and where it isn't._
 
 Seeded differences: Dr. Rivera (psychiatrist) sees Prescriptions and the flag-gated Lab orders beta but not Payer settings; Jamie Lee (therapist) sees no billing, team or settings pages; Pat Owens (admin) sees billing, Payer settings, Team, Integrations but no clinical Notes/Templates/Record session; Dr. Hale (trial practice) has admin rights but not the pro-plan Integrations, Analytics or Connect EHR. Nobody sees the enterprise-only Audit log.
 
+**Offline alias generator (Slice 6).** `pnpm aliases:generate` asks the model (AI SDK `generateText` + `Output.object`, 4 calls of 8 entries) for the phrasings clinicians and front-desk staff actually type for each page and action. It sees only registry text: each entry's label, description, kind and existing aliases, plus the full registry list so its phrases stay distinct. The prompt is set in US behavioral health (payer/billing jargon, PHQ-9/GAD-7, eRx, tx plans). A pure, unit-tested filter (`src/lib/aliases.ts`) then normalizes to ASCII lowercase and drops: very short or long texts, generic words ("settings", "new", "patient"), duplicates or plural twins of the entry's own terms, another entry's label or alias, phrases that bring in a word another entry owns as a one-word term ("create chart" on Create patient would steal "chart" from Patients), and any text proposed for two entries. It caps the result at 8 per entry. Results are stored as `{text, generated: true}`; a re-run replaces that entry's generated set and never touches hand-written aliases (and `db:seed:registry` keeps generated ones). The `registry_terms` trigger re-indexes on write, so there's nothing to rebuild.
+- Review flow: `--dry-run` prints a per-entry diff (+ added, - removed, x rejected with reason) and writes `evals/results/aliases-proposed.json` (accepted, rejected, raw model output, tokens, cost). Edit it, then `--apply` writes it without a model call; the filter runs again, so a hand edit can't sneak in a collision. `--refilter` re-runs the filter on the saved raw proposals after a rule change.
+- Cost: 5.0k input + 1.3k output tokens for all 31 entries, about $0.01 per full run (assuming $0.75 / $4.50 per 1M tokens for `gpt-5.4-mini`; set `OPENAI_PRICE_IN_PER_M` / `OPENAI_PRICE_OUT_PER_M` to change it). That is negligible: it runs when the registry changes, not per user.
+- Why offline (ADR 0002): aliases become ordinary index rows, so Search stays deterministic, adds zero latency (serverMs median ~25 ms before and after), and costs nothing per keystroke. A person can review the phrases before they go live.
+- Result: 311 proposed, 209 kept. Clinician-phrasing top-1 went from 40% to 60% with no regressions on labels or patients (table below). Good keeps: "copay payments", "era posting" (Billing); "payer list", "managed care" (Payer settings); "add therapist", "add psych np" (Invite team member); "cbc", "lithium labs" (Lab orders); "intake packet" (Send form). Rejected (54 for bringing in another entry's word, 16 exact collisions, 26 over the cap, 3 own duplicates, 2 proposed twice): "questionnaire" on Send form (already Forms library's), "send lab" (proposed for both Lab orders and Order lab), "insurance billing" on Billing (Payer settings' "insurance"), "billing plan" on Plan and subscription (Billing's word), "sync notes" on Connect EHR (Notes' word). The cap also cut some good ones ("no show rate", "audit trail"), because the model's ordering isn't great. A novelty-first cap was tried and measured no better, so it was reverted.
+
 ## Hard parts & how I handled them
 - Grounding / hallucination:
 - Latency:
@@ -43,7 +49,16 @@ Seeded differences: Dr. Rivera (psychiatrist) sees Prescriptions and the flag-ga
 - PHI / HIPAA (synthetic data only here; BAA, logging, retention in prod):
 
 ## Quality / evals
-_Golden set, scoring method, results._
+**Search golden set** (`evals/search-golden.json`, 86 queries): 60 clinician phrasings for pages and actions ("superbill", "cms 1500", "add a therapist", "phq9", "fax records", "notes to sign"), 6 canonical labels, and 20 patient queries (names, preferred names, typos, MRNs). Each names the expected id, any other fair answers, and the clinician to run as (one who passes the entry's gate). I wrote the set by hand and committed it before generating any alias. The generator never sees it, and it must never be generated or extended with a model, so the eval isn't contaminated. `pnpm eval:search --label <name>` calls `search()` in process against the real DB and reports top-1 / top-3 per category plus median / p95 serverMs (`evals/results/search-<label>.json`).
+
+| category | n | top-1 before | top-1 after aliases | top-3 after |
+|---|---|---|---|---|
+| phrasing | 60 | 40% | **60%** | 60% |
+| label | 6 | 100% | 100% | 100% |
+| patients (name / preferred / typo / MRN) | 20 | 100% | 100% | 100% |
+| serverMs median / p95 | | 25.7 / 28.6 | 25.7 / 32.9 | |
+
+The remaining phrasing misses are mostly multi-word queries where the best alias explains only part of the query ("update credit card", "submit to insurance"). They fall under the 60% coverage floor for pages and actions, so Enter hands them to Ask, which is the intended fallback. One rule traded a golden hit for a real fix: blocking other entries' one-word terms lost "import old charts" but stopped "chart" from opening Create patient (spot-checked; the golden set has no single-word ambiguity probes yet).
 
 ## Open questions & how I'd find out
 | Unknown | How I'd resolve it |
@@ -59,6 +74,9 @@ pnpm install
 pnpm db:migrate && pnpm db:seed   # idempotent; seed is synthetic and re-runnable (also seeds the registry)
 pnpm db:seed:registry             # registry only; keeps generated aliases, replaces hand-written ones
 pnpm test                         # unit tests (vitest)
+pnpm eval:search --label before   # search golden set against the DB
+pnpm aliases:generate --dry-run   # propose aliases, write evals/results/aliases-proposed.json for review
+pnpm aliases:generate --apply     # write the reviewed file (no model call); omit both flags to propose + write
 pnpm dev
 ```
 The seed must run with the same `BLIND_INDEX_KEY` / `PATIENT_DATA_KEY` as the deployment that reads it (prod, preview, and dev share one Neon database here).
