@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
-import { hashGram, normalize, tokens } from "@/lib/blind-index";
+import { activeIndexConfig, fieldValues, hashGram, normalize, queryGrams, tokens } from "@/lib/blind-index";
+import { decryptPatient } from "@/lib/patients";
 import { decideNorm, queryHash } from "@/lib/event-privacy";
 import type { ClientEvent } from "@/lib/events";
 
@@ -25,14 +26,37 @@ interface EventRow {
 /** Does any query word (or the whole query) match a patient name word in this practice? */
 async function matchesPatientName(practiceId: string, query: string): Promise<boolean> {
   const norm = normalize(query);
-  const grams = [...new Set(tokens(norm))].map((t) => hashGram(practiceId, "word", t));
-  grams.push(hashGram(practiceId, "full", norm));
-  const rows = await sql`
-    select 1 from patient_grams
-    where practice_id = ${practiceId} and field in ('name', 'preferred') and kind in ('word', 'full')
-      and gram = any(${grams}::text[])
-    limit 1`;
-  return rows.length > 0;
+  const qToks = [...new Set(tokens(norm))];
+  if (!qToks.length) return false;
+  if (activeIndexConfig().kinds.includes("word")) {
+    // v1: whole-word and full-value hashes answer it in the index.
+    const grams = qToks.map((t) => hashGram(practiceId, "word", t));
+    grams.push(hashGram(practiceId, "full", norm));
+    const rows = await sql`
+      select 1 from patient_grams
+      where practice_id = ${practiceId} and field in ('name', 'preferred') and kind in ('word', 'full')
+        and gram = any(${grams}::text[])
+      limit 1`;
+    return rows.length > 0;
+  }
+  // Trigram-only index (v2): a patient holding a query word holds all of its trigrams, so take
+  // the patients sharing the most query trigrams, decrypt them, and compare words in plaintext.
+  const q = queryGrams(practiceId, query);
+  const rows = (await sql`
+    select p.id, p.enc from (
+      select patient_id, count(*) as n from patient_grams
+      where practice_id = ${practiceId} and field in ('name', 'preferred') and gram = any(${q.grams}::text[])
+      group by patient_id order by n desc limit 100
+    ) c join patients p on p.id = c.patient_id`) as { id: string; enc: string }[];
+  return rows.some((r) => {
+    const p = decryptPatient(r.id, r.enc);
+    return Object.entries(fieldValues(p)).some(([field, value]) => {
+      if (field === "mrn" || !value) return false;
+      const vNorm = normalize(value);
+      const vToks = new Set(tokens(vNorm));
+      return vNorm === norm || qToks.some((t) => vToks.has(t));
+    });
+  });
 }
 
 export async function toRow(e: ClientEvent): Promise<EventRow> {

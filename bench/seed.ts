@@ -18,9 +18,10 @@ const RIVERA_PERMS = ["view_patients", "edit_patients", "record_session", "send_
 
 async function main() {
   const sizes = (arg("n") ?? "1000,10000,100000").split(",").map((s) => Number(s.trim()));
-  const { gramCounts, indexRows } = await import("../src/lib/blind-index");
+  const { activeIndexConfig, gramCounts, indexRows } = await import("../src/lib/blind-index");
+  const indexCfg = activeIndexConfig(); // BLIND_INDEX_FORMAT, default v2 (same as db/seed.ts)
   const { encryptJson } = await import("../src/lib/phi-crypto");
-  const { patients: DEMO } = await import("../db/seed");
+  const { SEED_PATIENTS: DEMO } = await import("../db/seed-people");
   const { DEMO_RECENTS } = await import("../src/lib/demo");
   const { REGISTRY_SEED } = await import("../src/lib/registry-data");
   const { stubHref } = await import("../src/lib/registry");
@@ -70,10 +71,10 @@ async function main() {
       const g = { patient: [] as string[], field: [] as string[], kind: [] as string[], gram: [] as string[] };
       for (const p of chunk) {
         const identity = { firstName: p.firstName, lastName: p.lastName, preferredName: p.preferredName, mrn: p.mrn };
-        const rows = indexRows(practiceId, identity);
+        const rows = indexRows(practiceId, identity, indexCfg);
         ids.push(p.id);
         encs.push(encryptJson({ ...identity, dob: p.dob }));
-        counts.push(JSON.stringify(gramCounts(rows)));
+        counts.push(JSON.stringify(indexCfg.gramCounts ? gramCounts(rows) : {}));
         // Same dedup the primary key enforces (on conflict do nothing in db/seed.ts).
         const seen = new Set<string>();
         for (const r of rows) {

@@ -1,0 +1,2132 @@
+{
+  "at": "2026-12-29T18:04:03.585Z",
+  "population": 20000,
+  "rounds": 2,
+  "attackers": {
+    "passive": "passive: dump + public name stats only",
+    "chosen25": "chosen-plaintext: also inserted 25 patients with common names, then bootstraps",
+    "oracle": "known map: gram -> hash for every dictionary gram (leaked key, or mass insertion)"
+  },
+  "model": {
+    "listedFirstNames": 559,
+    "listedSurnames": 3009,
+    "firstUnlistedPct": 7.6,
+    "surnameUnlistedPct": 10.1,
+    "commonRank": 100
+  },
+  "baselineByKind": {
+    "full only": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 0.1
+          },
+          "common": {
+            "n": 3118,
+            "pct": 0.7
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 0
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 0.1
+          },
+          "common": {
+            "n": 6971,
+            "pct": 0.2
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 0
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 0
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 0.2
+          },
+          "common": {
+            "n": 3118,
+            "pct": 1
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 0
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 0.1
+          },
+          "common": {
+            "n": 6971,
+            "pct": 0.3
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 0
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 0
+        }
+      }
+    },
+    "word only": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 5.3
+          },
+          "common": {
+            "n": 3118,
+            "pct": 21.5
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 2.6
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 22.6
+          },
+          "common": {
+            "n": 6971,
+            "pct": 47
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 10.8
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 1.2
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 8.4
+          },
+          "common": {
+            "n": 3118,
+            "pct": 41.3
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 2.6
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 28.4
+          },
+          "common": {
+            "n": 6971,
+            "pct": 63.6
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 10.8
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 2.2
+        }
+      }
+    },
+    "tri only": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 1.2
+          },
+          "common": {
+            "n": 3118,
+            "pct": 7.3
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 0.1
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 2
+          },
+          "common": {
+            "n": 6971,
+            "pct": 4.9
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 0.6
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 0.1
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 6.1
+          },
+          "common": {
+            "n": 3118,
+            "pct": 32.7
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 1.3
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 8.9
+          },
+          "common": {
+            "n": 6971,
+            "pct": 19.2
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 3.8
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 1.6
+        }
+      }
+    },
+    "all (tri+word+full)": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 5.3
+          },
+          "common": {
+            "n": 3118,
+            "pct": 21.3
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 2.7
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 23.6
+          },
+          "common": {
+            "n": 6971,
+            "pct": 48
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 11.9
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 1.3
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 15.1
+          },
+          "common": {
+            "n": 3118,
+            "pct": 61.5
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 7.5
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 39.1
+          },
+          "common": {
+            "n": 6971,
+            "pct": 74.7
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 22.6
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 6.4
+        }
+      }
+    }
+  },
+  "byPracticeSize": {
+    "500": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 500,
+            "pct": 1.2
+          },
+          "common": {
+            "n": 74,
+            "pct": 8.1
+          },
+          "uncommon": {
+            "n": 383,
+            "pct": 0
+          },
+          "unlisted": {
+            "n": 43,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 500,
+            "pct": 5.4
+          },
+          "common": {
+            "n": 179,
+            "pct": 14
+          },
+          "uncommon": {
+            "n": 286,
+            "pct": 0.7
+          },
+          "unlisted": {
+            "n": 35,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 500,
+          "pct": 0
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 500,
+            "pct": 10
+          },
+          "common": {
+            "n": 74,
+            "pct": 54.1
+          },
+          "uncommon": {
+            "n": 383,
+            "pct": 2.6
+          },
+          "unlisted": {
+            "n": 43,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 500,
+            "pct": 20
+          },
+          "common": {
+            "n": 179,
+            "pct": 47.5
+          },
+          "uncommon": {
+            "n": 286,
+            "pct": 5.2
+          },
+          "unlisted": {
+            "n": 35,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 500,
+          "pct": 2
+        }
+      }
+    },
+    "2000": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 2000,
+            "pct": 1.4
+          },
+          "common": {
+            "n": 311,
+            "pct": 7.1
+          },
+          "uncommon": {
+            "n": 1482,
+            "pct": 0.3
+          },
+          "unlisted": {
+            "n": 207,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 2000,
+            "pct": 5.6
+          },
+          "common": {
+            "n": 695,
+            "pct": 12.5
+          },
+          "uncommon": {
+            "n": 1162,
+            "pct": 2.2
+          },
+          "unlisted": {
+            "n": 143,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 2000,
+          "pct": 0.2
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 2000,
+            "pct": 11.8
+          },
+          "common": {
+            "n": 311,
+            "pct": 56.3
+          },
+          "uncommon": {
+            "n": 1482,
+            "pct": 4.1
+          },
+          "unlisted": {
+            "n": 207,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 2000,
+            "pct": 19.3
+          },
+          "common": {
+            "n": 695,
+            "pct": 44.7
+          },
+          "uncommon": {
+            "n": 1162,
+            "pct": 6.5
+          },
+          "unlisted": {
+            "n": 143,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 2000,
+          "pct": 2.9
+        }
+      }
+    },
+    "5000": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 5000,
+            "pct": 4.5
+          },
+          "common": {
+            "n": 790,
+            "pct": 24.1
+          },
+          "uncommon": {
+            "n": 3718,
+            "pct": 1
+          },
+          "unlisted": {
+            "n": 492,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 5000,
+            "pct": 10.6
+          },
+          "common": {
+            "n": 1727,
+            "pct": 23.4
+          },
+          "uncommon": {
+            "n": 2882,
+            "pct": 4.3
+          },
+          "unlisted": {
+            "n": 391,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 5000,
+          "pct": 0.4
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 5000,
+            "pct": 12.8
+          },
+          "common": {
+            "n": 790,
+            "pct": 59.4
+          },
+          "uncommon": {
+            "n": 3718,
+            "pct": 4.5
+          },
+          "unlisted": {
+            "n": 492,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 5000,
+            "pct": 24.4
+          },
+          "common": {
+            "n": 1727,
+            "pct": 53.9
+          },
+          "uncommon": {
+            "n": 2882,
+            "pct": 10
+          },
+          "unlisted": {
+            "n": 391,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 5000,
+          "pct": 3.1
+        }
+      }
+    },
+    "20000": {
+      "passive": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 5.3
+          },
+          "common": {
+            "n": 3118,
+            "pct": 21.3
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 2.7
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 23.6
+          },
+          "common": {
+            "n": 6971,
+            "pct": 48
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 11.9
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 1.3
+        }
+      },
+      "chosen25": {
+        "surname": {
+          "all": {
+            "n": 20000,
+            "pct": 15.1
+          },
+          "common": {
+            "n": 3118,
+            "pct": 61.5
+          },
+          "uncommon": {
+            "n": 14850,
+            "pct": 7.5
+          },
+          "unlisted": {
+            "n": 2032,
+            "pct": 0
+          }
+        },
+        "first": {
+          "all": {
+            "n": 20000,
+            "pct": 39.1
+          },
+          "common": {
+            "n": 6971,
+            "pct": 74.7
+          },
+          "uncommon": {
+            "n": 11528,
+            "pct": 22.6
+          },
+          "unlisted": {
+            "n": 1501,
+            "pct": 0
+          }
+        },
+        "full": {
+          "n": 20000,
+          "pct": 6.4
+        }
+      }
+    }
+  },
+  "crossPractice": {
+    "practiceA": 10000,
+    "practiceB": 4000,
+    "sharedPeople": 1000,
+    "perPracticeKeys": {
+      "bFullHashesFoundInA": 0,
+      "triVocabularyOverlap": 0
+    },
+    "globalKey": {
+      "bFullHashesFoundInA": 25.9,
+      "sharedPeopleLinked": 100,
+      "triVocabularyOverlap": 89.7
+    }
+  },
+  "v1ScoredFromIndexCounts": {
+    "n": 20,
+    "top1": 20,
+    "top3": 20,
+    "bg": {
+      "n": 20040,
+      "top1": 20,
+      "retainedInTop50": 20,
+      "meanCandidates": 4294,
+      "meanRowsScanned": 6250,
+      "meanFalsePositivesInTop50": 0
+    }
+  },
+  "mitigations": [
+    {
+      "key": "v1",
+      "label": "baseline v1: tri+word+full, 96-bit",
+      "cfg": {
+        "kinds": [
+          "tri",
+          "word",
+          "full"
+        ],
+        "bits": 96,
+        "padTo": 0,
+        "gramCounts": true
+      },
+      "rowsPerPatient": 30.7,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 5.3
+            },
+            "common": {
+              "n": 3118,
+              "pct": 21.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 2.7
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 23.6
+            },
+            "common": {
+              "n": 6971,
+              "pct": 48
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 11.9
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 1.3
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 15.1
+            },
+            "common": {
+              "n": 3118,
+              "pct": 61.5
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 7.5
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 39.1
+            },
+            "common": {
+              "n": 6971,
+              "pct": 74.7
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 22.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 6.4
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 100
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 100
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4294,
+          "meanRowsScanned": 6250,
+          "meanFalsePositivesInTop50": 0
+        }
+      }
+    },
+    {
+      "key": "no_full",
+      "label": "(a) drop full",
+      "cfg": {
+        "kinds": [
+          "tri",
+          "word"
+        ],
+        "bits": 96,
+        "padTo": 0,
+        "gramCounts": true
+      },
+      "rowsPerPatient": 28.7,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 5.6
+            },
+            "common": {
+              "n": 3118,
+              "pct": 22.6
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 2.8
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 23.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 48
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 11.7
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 1.4
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 15.2
+            },
+            "common": {
+              "n": 3118,
+              "pct": 61.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 7.5
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 39.2
+            },
+            "common": {
+              "n": 6971,
+              "pct": 74.8
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 22.7
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 6.3
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 100
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 100
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4294,
+          "meanRowsScanned": 6249,
+          "meanFalsePositivesInTop50": 0
+        }
+      }
+    },
+    {
+      "key": "tri_only",
+      "label": "(a) drop full+word (= v2)",
+      "cfg": {
+        "kinds": [
+          "tri"
+        ],
+        "bits": 96,
+        "padTo": 0,
+        "gramCounts": false
+      },
+      "rowsPerPatient": 25.6,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 1.2
+            },
+            "common": {
+              "n": 3118,
+              "pct": 7.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 2
+            },
+            "common": {
+              "n": 6971,
+              "pct": 4.9
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 0.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0.1
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 6.1
+            },
+            "common": {
+              "n": 3118,
+              "pct": 32.7
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 1.3
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 8.9
+            },
+            "common": {
+              "n": 6971,
+              "pct": 19.2
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 3.8
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 1.6
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.5
+            },
+            "common": {
+              "n": 3118,
+              "pct": 99.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 99.7
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.1
+            },
+            "common": {
+              "n": 6971,
+              "pct": 99.4
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 99.7
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4294,
+          "meanRowsScanned": 6218,
+          "meanFalsePositivesInTop50": 0
+        }
+      }
+    },
+    {
+      "key": "all_16",
+      "label": "(b) all kinds, 16-bit",
+      "cfg": {
+        "kinds": [
+          "tri",
+          "word",
+          "full"
+        ],
+        "bits": 16,
+        "padTo": 0,
+        "gramCounts": true
+      },
+      "rowsPerPatient": 30.7,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 9.9
+            },
+            "common": {
+              "n": 3118,
+              "pct": 35.2
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 5.9
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 25.6
+            },
+            "common": {
+              "n": 6971,
+              "pct": 51.8
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 13.1
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 2.7
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 17.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 60.9
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 11.3
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 36.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 67.5
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 22.5
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 7.1
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 99.7
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 99.9
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.4
+            },
+            "common": {
+              "n": 6971,
+              "pct": 99.9
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 99.9
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4344,
+          "meanRowsScanned": 6310,
+          "meanFalsePositivesInTop50": 6.3
+        }
+      }
+    },
+    {
+      "key": "tri_12",
+      "label": "(d) tri only, 12-bit",
+      "cfg": {
+        "kinds": [
+          "tri"
+        ],
+        "bits": 12,
+        "padTo": 0,
+        "gramCounts": false
+      },
+      "rowsPerPatient": 25.5,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 0.5
+            },
+            "common": {
+              "n": 3118,
+              "pct": 3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 1.1
+            },
+            "common": {
+              "n": 6971,
+              "pct": 2.7
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 0.2
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 5.1
+            },
+            "common": {
+              "n": 3118,
+              "pct": 27.6
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 6.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 15.3
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 2
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 1.1
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.5
+            },
+            "common": {
+              "n": 3118,
+              "pct": 99.1
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 99.7
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.1
+            },
+            "common": {
+              "n": 6971,
+              "pct": 99.3
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 99.8
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 5122,
+          "meanRowsScanned": 7326,
+          "meanFalsePositivesInTop50": 0.2
+        }
+      }
+    },
+    {
+      "key": "tri_8",
+      "label": "(d) tri only, 8-bit",
+      "cfg": {
+        "kinds": [
+          "tri"
+        ],
+        "bits": 8,
+        "padTo": 0,
+        "gramCounts": false
+      },
+      "rowsPerPatient": 24.9,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 1.1
+            },
+            "common": {
+              "n": 3118,
+              "pct": 6.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 0.7
+            },
+            "common": {
+              "n": 6971,
+              "pct": 1.6
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 0.2
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 4.3
+            },
+            "common": {
+              "n": 3118,
+              "pct": 23.8
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.8
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 8.3
+            },
+            "common": {
+              "n": 6971,
+              "pct": 21.2
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 1.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0.8
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 88.3
+            },
+            "common": {
+              "n": 3118,
+              "pct": 98.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 98.3
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 91.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 98.4
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 99.3
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 81.6
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 14855,
+          "meanRowsScanned": 27685,
+          "meanFalsePositivesInTop50": 9.6
+        }
+      }
+    },
+    {
+      "key": "pad8",
+      "label": "(c) v1 + pad tri rows to x8",
+      "cfg": {
+        "kinds": [
+          "tri",
+          "word",
+          "full"
+        ],
+        "bits": 96,
+        "padTo": 8,
+        "gramCounts": true
+      },
+      "rowsPerPatient": 34.4,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 4.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 20.3
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 2.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 22.8
+            },
+            "common": {
+              "n": 6971,
+              "pct": 46.3
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 11.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 1.2
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 13.2
+            },
+            "common": {
+              "n": 3118,
+              "pct": 56.9
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 5.8
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 38.8
+            },
+            "common": {
+              "n": 6971,
+              "pct": 75.7
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 21.5
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 5.2
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 99.9
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 92.5
+            },
+            "common": {
+              "n": 6971,
+              "pct": 100
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 100
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4294,
+          "meanRowsScanned": 6250,
+          "meanFalsePositivesInTop50": 0
+        }
+      }
+    },
+    {
+      "key": "tri_pad8",
+      "label": "(d) tri only, pad x8",
+      "cfg": {
+        "kinds": [
+          "tri"
+        ],
+        "bits": 96,
+        "padTo": 8,
+        "gramCounts": false
+      },
+      "rowsPerPatient": 29.2,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 1.9
+            },
+            "common": {
+              "n": 3118,
+              "pct": 11.7
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 2.1
+            },
+            "common": {
+              "n": 6971,
+              "pct": 5
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 0.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 6.7
+            },
+            "common": {
+              "n": 3118,
+              "pct": 39.4
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.7
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 11.8
+            },
+            "common": {
+              "n": 6971,
+              "pct": 29.4
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 2.7
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0.8
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 89.1
+            },
+            "common": {
+              "n": 3118,
+              "pct": 98.9
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 99.2
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 91.3
+            },
+            "common": {
+              "n": 6971,
+              "pct": 98.8
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 98.7
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 83.1
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 4294,
+          "meanRowsScanned": 6218,
+          "meanFalsePositivesInTop50": 0
+        }
+      }
+    },
+    {
+      "key": "tri_12_pad8",
+      "label": "(d) tri only, 12-bit, pad x8",
+      "cfg": {
+        "kinds": [
+          "tri"
+        ],
+        "bits": 12,
+        "padTo": 8,
+        "gramCounts": false
+      },
+      "rowsPerPatient": 29.2,
+      "leak": {
+        "passive": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 0.6
+            },
+            "common": {
+              "n": 3118,
+              "pct": 3.1
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.1
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 0.8
+            },
+            "common": {
+              "n": 6971,
+              "pct": 1.6
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 0.3
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0
+          }
+        },
+        "chosen25": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 6.6
+            },
+            "common": {
+              "n": 3118,
+              "pct": 40.4
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 0.4
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 11
+            },
+            "common": {
+              "n": 6971,
+              "pct": 28.3
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 2
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 0.9
+          }
+        },
+        "oracle": {
+          "surname": {
+            "all": {
+              "n": 20000,
+              "pct": 88.8
+            },
+            "common": {
+              "n": 3118,
+              "pct": 98.7
+            },
+            "uncommon": {
+              "n": 14850,
+              "pct": 98.9
+            },
+            "unlisted": {
+              "n": 2032,
+              "pct": 0
+            }
+          },
+          "first": {
+            "all": {
+              "n": 20000,
+              "pct": 91.2
+            },
+            "common": {
+              "n": 6971,
+              "pct": 98.7
+            },
+            "uncommon": {
+              "n": 11528,
+              "pct": 98.6
+            },
+            "unlisted": {
+              "n": 1501,
+              "pct": 0
+            }
+          },
+          "full": {
+            "n": 20000,
+            "pct": 82.6
+          }
+        }
+      },
+      "quality": {
+        "n": 20,
+        "top1": 20,
+        "top3": 20,
+        "bg": {
+          "n": 20040,
+          "top1": 20,
+          "retainedInTop50": 20,
+          "meanCandidates": 5257,
+          "meanRowsScanned": 7508,
+          "meanFalsePositivesInTop50": 0.3
+        }
+      }
+    }
+  ],
+  "seconds": 724
+}

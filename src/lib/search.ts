@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import { queryGrams, type QueryGrams } from "@/lib/blind-index";
+import { queryGrams, verifyMatches, type QueryGrams } from "@/lib/blind-index";
 import { decryptPatient, displayName } from "@/lib/patients";
 import { entryFromRow, isVisible, registryQuery, type ClinicianContext, type Plan, type RegistryResultData } from "@/lib/registry";
 import { RANKER, rank, type Candidate, type FieldMatch, type ResultGroup, type ResultKind, type Strength } from "@/lib/ranker";
@@ -75,8 +75,6 @@ export const SEARCH_TUNING: SearchTuning = { probeDfCap: 2000, probeMinGrams: 4,
 interface PatientRow {
   id: string;
   enc: string;
-  gram_counts: Record<string, number>;
-  matches: { field: string; shared: number; words: number; full: boolean }[];
   today_at: string | null;
   last_opened_at: string | null;
 }
@@ -147,15 +145,13 @@ export async function search(params: SearchParams, deps: SearchDeps = {}): Promi
   const dbMs = performance.now() - dbStart;
   const rows = row?.patients ?? [];
 
-  const patientCandidates: Candidate<PatientResultData>[] = rows.map((r) => {
+  // The index only proposes candidates; each one is re-scored from its decrypted fields
+  // (verifyMatches), so ranking doesn't depend on the index format (ADR 0001): a truncated
+  // index's false-positive candidates come back with no matches and are dropped here.
+  const patientCandidates: Candidate<PatientResultData>[] = rows.flatMap((r) => {
     const p = decryptPatient(r.id, r.enc);
-    const matches: FieldMatch[] = r.matches.map((m) => ({
-      field: m.field,
-      shared: m.shared,
-      total: r.gram_counts[m.field] ?? m.shared,
-      words: m.words,
-      full: m.full,
-    }));
+    const matches: FieldMatch[] = verifyMatches(p, params.query);
+    if (!matches.length) return [];
     return {
       kind: "patient",
       id: p.id,
@@ -343,16 +339,11 @@ export function searchStatement(
                h.patient_id
       limit ${CANDIDATE_LIMIT}
     ),
-    cand_matches as (
-      select h.patient_id,
-             json_agg(json_build_object('field', h.field, 'shared', h.shared, 'words', h.words, 'full', h.is_full)) as matches
-      from hits h join cand c on c.patient_id = h.patient_id
-      group by h.patient_id
-    ),
+    -- Only ids, ciphertext and boosts go back: candidates are re-scored from plaintext after
+    -- decryption (verifyMatches), so the SQL's counts only decide which 50 make the cut.
     pat as (
-      select p.id, p.enc, p.gram_counts, cand_matches.matches,
-             t.starts_at as today_at, r.last_opened_at
-      from cand_matches join patients p on p.id = cand_matches.patient_id
+      select p.id, p.enc, t.starts_at as today_at, r.last_opened_at
+      from cand join patients p on p.id = cand.patient_id
         left join today t on t.patient_id = p.id
         left join recent r on r.patient_id = p.id
     ),

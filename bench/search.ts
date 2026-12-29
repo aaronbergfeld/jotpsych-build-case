@@ -68,7 +68,7 @@ async function main() {
   };
   const { queryGrams, normalize } = await import("../src/lib/blind-index");
   const { registryQuery } = await import("../src/lib/registry");
-  const { patients: DEMO } = await import("../db/seed");
+  const { SEED_PATIENTS: DEMO } = await import("../db/seed-people");
   const golden = JSON.parse(readFileSync(resolve(here, "../evals/search-golden.json"), "utf8")) as {
     queries: { q: string; expect: string; alsoAccept?: string[]; kind: string; category: string }[];
   };
