@@ -15,6 +15,8 @@
     "eval:search": "tsx --env-file-if-exists=.env.local evals/search-eval.ts",
     "eval:ask": "tsx --env-file-if-exists=.env.local evals/ask-eval.ts",
     "aliases:generate": "tsx --env-file-if-exists=.env.local scripts/generate-aliases.ts",
+    "bench:seed": "tsx bench/seed.ts",
+    "bench:search": "tsx bench/search.ts",
     "attack:sim": "tsx evals/attack/sim.ts",
     "reindex": "tsx --env-file-if-exists=.env.local scripts/reindex.ts"
   },
@@ -30,10 +32,12 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
     "typescript": "^5",

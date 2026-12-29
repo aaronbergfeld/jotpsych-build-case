@@ -127,6 +127,75 @@ The remaining phrasing misses are mostly multi-word queries where the best alias
     - On "send a questionnaire", the Trialer's strong match opens Send form directly with no patient. I accept that as well as a card, since it's the same flow.
     - A "not sure" reply that offers the expected action as a choice counts as the action being identified.
 
+## Search at scale (#10): 100k patients in one practice
+The demo has 40 patients, so its latency says nothing about scale.
+- `pnpm bench:seed` builds 1k / 10k / 100k-patient practices side by side on a **local** Postgres 17 (docker; the script refuses Neon URLs).
+  - Names: Zipf-weighted common US first names and surnames, plus a generated long tail.
+  - ~18% have a preferred name, mostly nicknames. MRNs are unique.
+  - The 40 demo patients are included as golden targets.
+  - Everything is indexed with the real `indexRows`, in the active format (v2 by default).
+- `pnpm bench:search` runs the real `search()` through `pg`: the 20 golden patient queries plus 280 generated ones per scale (full name, one-edit typo, first or preferred name + 4-letter surname prefix, preferred name, MRN, surname only, 2 letters).
+  - Top-3 counts any patient with the same name as correct, since two "Maria Garcia"s can't be told apart by name.
+
+**DB time per query, ms** (p50 / p95 / p99; warm cache, local; Neon adds its network round trip):
+
+| patients | before (old SQL, v1 index) | after, v1 index | after, v2 index (default since #11) | top-3: before / v1 after / v2 after |
+|---|---|---|---|---|
+| 1k | 3.7 / 5.8 / 6.6 | 5.2 / 6.3 / 6.7 | 4.8 / 5.8 / 5.9 | 220 / 220 / 220 of 220 |
+| 10k | 14.9 / 28.6 / 31.4 | 8.1 / 13.1 / 13.6 | 7.2 / 11.2 / 12.0 | 220 / 220 / 220 |
+| 100k | 133.9 / 295.6 / 379.5 | **12.7 / 30.5 / 50** | **12.6 / 33.5 / 44.2** | 213 / 215 / 215 |
+
+- Total server time (DB + decrypt + rank) at 100k: p50 137 → 15.5 ms.
+- At 100k the tail is 2-letter queries (p95 44–51 ms). No other category is above 33 ms at p95.
+- Results: `evals/results/bench-search-{before,step1-subplan,step2-covering-pk,after,after-v2}.json`. Plans: `bench-explain-*.txt`.
+
+**What EXPLAIN showed, and the fix for each (in order, measured at 100k):**
+1. **Each of the 50 candidates rescanned the whole `hits` CTE** to build its match list (50 loops × 62k rows, 160 ms of a 400 ms query). Matches are now aggregated once. p50 134 → 66 ms. Since #11, the SQL returns only ids, ciphertext and boosts: matches are re-derived from plaintext.
+2. **Every posting was a heap fetch**: `kind` wasn't in the primary key, so the lookup read 120k buffers. The PK now `include (kind)`, so the lookup is an index-only scan. p50 66 → 38 ms.
+3. **Common grams dominate.** "Michael Smith" reads 150k postings, mostly from grams like `"  m"`, `" mi"`, `"ith"`. New table `gram_df(practice_id, gram, df)` is kept exact by statement-level triggers. Search now works in two stages:
+   - Stage 1 probes only the query's grams with df ≤ 2,000, plus its 4 rarest grams. It keeps the best 200 patients, plus today's and recent patients.
+   - Stage 2 counts the skipped common grams for just those candidates, with one `patient_id` index probe each. The 50 to decrypt are then cut by the ranker's own formula (coverage, precision when known, today/recent boost).
+   - The probe reads a median of 4.8k postings instead of 40k. p50 38 → 12.7 ms.
+   - When no gram is skipped (a small practice, or the 40-patient demo), stage 2 doesn't run, and results equal the single-stage lookup.
+- Knobs were chosen with a sweep at 100k (`--pre --cap --min`, run on v1 and an earlier stage-2 variant):
+  - A pre-limit of 100 was faster (p50 8.9) but lost a golden typo ("lindquist"). 400 cost +6 ms p50 for nothing.
+  - Probing only the 2 rarest grams cut p99 to 17 ms but lost 5 common-name prefix queries.
+  - Cap 500 lost typos; cap 5000 was slower.
+  - On v2, probing the 6–8 rarest grams cost +3–6 ms p50 for no accuracy gain.
+  - Sending all 200 stage-1 candidates to plaintext re-scoring made the DB faster but cost +5–10 ms of decrypting, with the same accuracy.
+- Two planner traps:
+  - The stage-2 lookup is written `array[gram] <@ $grams`, so Postgres can't pick the gram-leading PK. That PK path costs one descent per gram per patient: 130 ms for 1,000 candidates.
+  - Per-candidate totals are joined through a small CTE, so Postgres doesn't hash-join all 111k patient rows.
+- **Accuracy at 100k:** 5 misses after tuning, in both formats.
+  - 4 of them also miss with an exhaustive candidate set: the ranker itself prefers a closer real name. For example, "Micheal Smith" scores higher against Michelle Smith than against Michael Smith. Trigram overlap is weak on transpositions in common names. The fix is a ranker change (an edit-distance tiebreak on the decrypted candidates), not an index change.
+  - The 5th miss is a real stage-1 loss: "Jamse Johnson" on v1, "Liam Anderson" on v2. Every gram of "liam" also occurs in William, so stage 1's 200 fill up with William Andersons. v1's whole-field hash used to rescue that query. That's the scale cost of #11's trigram-only index.
+  - The "before" figure of 213 used a stricter rule for prefix queries, which didn't accept a preferred-name match. Its extra misses ("Mary smit") were preferred-name Mary Smiths, so before and after accuracy are effectively equal.
+- **Small practices pay ~1–1.5 ms more** at 1k (p50 3.7 → 4.8–5.2): more CTEs to plan. That's the price of one plan for every size.
+- **Shipped to prod:** `db/migrations/0003_search_scale.sql` (PK with `include (kind)`, `gram_df` + triggers + backfill) and the new SQL.
+  - After migrating the shared Neon DB (still a v1 index), `pnpm eval:search` was unchanged: 62/86 top-1, the same ids in every top 3, same strong/weak split.
+  - Checked before and after merging #11: `evals/results/search-after-0003{,-merged}.json`.
+  - The migration is backward compatible with the old SQL.
+
+**Storage** (whole bench DB, 111k patients, tables grown by inserts):
+- `patient_grams` before (v1): 30.5 rows and 6.9 KB per patient.
+- `patient_grams` after (v2): 24.9 rows and 5.8 KB per patient (heap 2.1 KB, PK 3.3 KB, patient_id index 0.36 KB).
+- A freshly rebuilt v1 PK is ~40% smaller than a grown one (v1 total 5.5 KB per patient after the rebuild).
+- `gram_df` under v2 is tiny: distinct trigrams saturate at ~4.4k per practice (49 MB under v1, where word/full hashes are distinct per name).
+- `patients` row: ~0.3–0.4 KB per patient.
+- **Projection, 5k practices × 2k patients = 10M patients (v2):**
+  - ~250M gram rows, ~45–58 GB of blind index, ~2 GB of `gram_df`, ~4 GB of patient rows.
+  - Per-query work is bounded by the probe and the candidate caps, not by practice count, since every lookup is practice-scoped.
+- Storage levers, not done:
+  - gram as 12-byte `bytea` instead of 16-char base64 text
+  - a smallint field/kind
+  - partitioning by practice, which drops `practice_id` from index keys
+
+**Tradeoffs and open items:**
+- Triggers keep `gram_df` exact at a per-statement cost. Inserts are cheap. A cascade delete runs one trigger statement per patient: re-seeding the 10k practice (cascade delete, then insert) took 160 s locally, against 16 s for the first seed. At scale I'd make df a nightly or async refresh. It only steers which grams are probed, and the final ranking stays exact (plaintext).
+- df leaks nothing new: it equals `count(*)` over `patient_grams`, which the database already holds.
+- The tail is 1–2 character queries at huge practices. They're ambiguous anyway, so the fix is product-side: show only today's and recent patients until 3 characters.
+- Unmeasured: Neon's 0.25 CU compute with a cold buffer cache. Next step: run `bench:search` against a Neon branch (needs a paid tier for ~650 MB).
+
 ## Decision: what the blind index leaks (issue #11)
 ADR 0001 claimed the blind index doesn't widen PHI exposure. I tested that claim. `pnpm attack:sim` (offline, synthetic only, ~12 min) builds a 20k-patient practice with census-shaped names, indexes it with the real `indexRows`, and attacks a dump of (patient, field, kind, hash) rows with no key. There are three attackers:
 - **passive**: frequency analysis against public name statistics, bootstrapped.
@@ -185,5 +254,11 @@ pnpm reindex --format v2 --dry-run   # rebuild patient_grams from encrypted pati
 pnpm aliases:generate --dry-run   # propose aliases, write evals/results/aliases-proposed.json for review
 pnpm aliases:generate --apply     # write the reviewed file (no model call); omit both flags to propose + write
 pnpm dev
+
+# Search at scale (local Postgres only; never the shared Neon DB)
+docker run -d --name jp-bench -e POSTGRES_PASSWORD=bench -p 55432:5432 postgres:17 -c shared_buffers=256MB -c work_mem=16MB
+pnpm bench:seed --n 1000,10000,100000   # ~3 min at 100k; BENCH_DATABASE_URL overrides the default localhost:55432
+pnpm bench:search --label after         # add --n 100000, --pre/--cap/--min to sweep the tuning
+docker rm -f jp-bench                   # clean up
 ```
 The seed must run with the same `BLIND_INDEX_KEY` / `PATIENT_DATA_KEY` as the deployment that reads it (prod, preview, and dev share one Neon database here).

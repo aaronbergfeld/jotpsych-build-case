@@ -1,0 +1,1204 @@
+{
+  "label": "after-v2",
+  "at": "2026-12-29T18:15:53.074Z",
+  "tuning": {
+    "probeDfCap": 2000,
+    "probeMinGrams": 4,
+    "preLimit": 200
+  },
+  "scales": {
+    "1000": {
+      "practiceId": "pr_bench_1k",
+      "overall": {
+        "n": 300,
+        "dbMs": {
+          "p50": 4.8,
+          "p95": 5.8,
+          "p99": 5.9,
+          "max": 7
+        },
+        "serverMs": {
+          "p50": 7.5,
+          "p95": 8.8
+        },
+        "postings": {
+          "p50": 392,
+          "max": 1694
+        },
+        "probed": {
+          "p50": 392,
+          "max": 1694
+        },
+        "touched": {
+          "p50": 211,
+          "max": 548
+        },
+        "candidates": {
+          "p50": 50
+        },
+        "top3": {
+          "n": 220,
+          "hit": 220
+        }
+      },
+      "byCategory": {
+        "golden-name": {
+          "n": 4,
+          "dbMs": {
+            "p50": 4.8,
+            "p95": 5.6,
+            "p99": 5.6,
+            "max": 5.6
+          },
+          "serverMs": {
+            "p50": 7.3,
+            "p95": 8.4
+          },
+          "postings": {
+            "p50": 544,
+            "max": 1043
+          },
+          "probed": {
+            "p50": 544,
+            "max": 1043
+          },
+          "touched": {
+            "p50": 286,
+            "max": 507
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 4,
+            "hit": 4
+          }
+        },
+        "golden-preferred": {
+          "n": 7,
+          "dbMs": {
+            "p50": 4.9,
+            "p95": 5.8,
+            "p99": 5.8,
+            "max": 5.8
+          },
+          "serverMs": {
+            "p50": 7.7,
+            "p95": 8.5
+          },
+          "postings": {
+            "p50": 350,
+            "max": 1278
+          },
+          "probed": {
+            "p50": 350,
+            "max": 1278
+          },
+          "touched": {
+            "p50": 206,
+            "max": 480
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 7,
+            "hit": 7
+          }
+        },
+        "golden-typo": {
+          "n": 6,
+          "dbMs": {
+            "p50": 4.7,
+            "p95": 5.2,
+            "p99": 5.2,
+            "max": 5.2
+          },
+          "serverMs": {
+            "p50": 7.5,
+            "p95": 8.1
+          },
+          "postings": {
+            "p50": 251,
+            "max": 556
+          },
+          "probed": {
+            "p50": 251,
+            "max": 556
+          },
+          "touched": {
+            "p50": 179,
+            "max": 403
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 6,
+            "hit": 6
+          }
+        },
+        "golden-mrn": {
+          "n": 3,
+          "dbMs": {
+            "p50": 4.3,
+            "p95": 4.4,
+            "p99": 4.4,
+            "max": 4.4
+          },
+          "serverMs": {
+            "p50": 7,
+            "p95": 7.1
+          },
+          "postings": {
+            "p50": 276,
+            "max": 284
+          },
+          "probed": {
+            "p50": 276,
+            "max": 284
+          },
+          "touched": {
+            "p50": 176,
+            "max": 184
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 3,
+            "hit": 3
+          }
+        },
+        "name": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5,
+            "p95": 5.9,
+            "p99": 5.9,
+            "max": 5.9
+          },
+          "serverMs": {
+            "p50": 7.8,
+            "p95": 8.8
+          },
+          "postings": {
+            "p50": 551,
+            "max": 1694
+          },
+          "probed": {
+            "p50": 551,
+            "max": 1694
+          },
+          "touched": {
+            "p50": 316,
+            "max": 533
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "typo": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.1,
+            "p95": 5.8,
+            "p99": 7,
+            "max": 7
+          },
+          "serverMs": {
+            "p50": 7.8,
+            "p95": 9
+          },
+          "postings": {
+            "p50": 626,
+            "max": 1366
+          },
+          "probed": {
+            "p50": 626,
+            "max": 1366
+          },
+          "touched": {
+            "p50": 305,
+            "max": 548
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "prefix": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.2,
+            "p95": 5.9,
+            "p99": 6.6,
+            "max": 6.6
+          },
+          "serverMs": {
+            "p50": 7.8,
+            "p95": 8.8
+          },
+          "postings": {
+            "p50": 690,
+            "max": 1272
+          },
+          "probed": {
+            "p50": 690,
+            "max": 1272
+          },
+          "touched": {
+            "p50": 327,
+            "max": 513
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "preferred": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.3,
+            "p95": 5.9,
+            "p99": 5.9,
+            "max": 5.9
+          },
+          "serverMs": {
+            "p50": 7.9,
+            "p95": 8.9
+          },
+          "postings": {
+            "p50": 689,
+            "max": 1138
+          },
+          "probed": {
+            "p50": 689,
+            "max": 1138
+          },
+          "touched": {
+            "p50": 326,
+            "max": 494
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "mrn": {
+          "n": 40,
+          "dbMs": {
+            "p50": 4.1,
+            "p95": 4.4,
+            "p99": 4.5,
+            "max": 4.5
+          },
+          "serverMs": {
+            "p50": 6.6,
+            "p95": 7.3
+          },
+          "postings": {
+            "p50": 154,
+            "max": 196
+          },
+          "probed": {
+            "p50": 154,
+            "max": 196
+          },
+          "touched": {
+            "p50": 127,
+            "max": 172
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "surname-only": {
+          "n": 40,
+          "dbMs": {
+            "p50": 4.2,
+            "p95": 5.2,
+            "p99": 5.4,
+            "max": 5.4
+          },
+          "serverMs": {
+            "p50": 6.8,
+            "p95": 7.7
+          },
+          "postings": {
+            "p50": 251,
+            "max": 861
+          },
+          "probed": {
+            "p50": 251,
+            "max": 861
+          },
+          "touched": {
+            "p50": 123,
+            "max": 338
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        },
+        "2-letter": {
+          "n": 40,
+          "dbMs": {
+            "p50": 3.9,
+            "p95": 5,
+            "p99": 5.1,
+            "max": 5.1
+          },
+          "serverMs": {
+            "p50": 6.2,
+            "p95": 7.5
+          },
+          "postings": {
+            "p50": 144,
+            "max": 529
+          },
+          "probed": {
+            "p50": 144,
+            "max": 529
+          },
+          "touched": {
+            "p50": 96,
+            "max": 274
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        }
+      },
+      "misses": []
+    },
+    "10000": {
+      "practiceId": "pr_bench_10k",
+      "overall": {
+        "n": 300,
+        "dbMs": {
+          "p50": 7.2,
+          "p95": 11.2,
+          "p99": 12,
+          "max": 13.5
+        },
+        "serverMs": {
+          "p50": 9.9,
+          "p95": 14.1
+        },
+        "postings": {
+          "p50": 3720,
+          "max": 16576
+        },
+        "probed": {
+          "p50": 3233,
+          "max": 10778
+        },
+        "touched": {
+          "p50": 2219,
+          "max": 5284
+        },
+        "candidates": {
+          "p50": 50
+        },
+        "top3": {
+          "n": 220,
+          "hit": 220
+        }
+      },
+      "byCategory": {
+        "golden-name": {
+          "n": 4,
+          "dbMs": {
+            "p50": 7.9,
+            "p95": 10.2,
+            "p99": 10.2,
+            "max": 10.2
+          },
+          "serverMs": {
+            "p50": 10.7,
+            "p95": 12.7
+          },
+          "postings": {
+            "p50": 5391,
+            "max": 9809
+          },
+          "probed": {
+            "p50": 3806,
+            "max": 5391
+          },
+          "touched": {
+            "p50": 2987,
+            "max": 4827
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 4,
+            "hit": 4
+          }
+        },
+        "golden-preferred": {
+          "n": 7,
+          "dbMs": {
+            "p50": 7,
+            "p95": 11.4,
+            "p99": 11.4,
+            "max": 11.4
+          },
+          "serverMs": {
+            "p50": 9.7,
+            "p95": 14.4
+          },
+          "postings": {
+            "p50": 3081,
+            "max": 12579
+          },
+          "probed": {
+            "p50": 3081,
+            "max": 6997
+          },
+          "touched": {
+            "p50": 2111,
+            "max": 4685
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 7,
+            "hit": 7
+          }
+        },
+        "golden-typo": {
+          "n": 6,
+          "dbMs": {
+            "p50": 6.3,
+            "p95": 7.2,
+            "p99": 7.2,
+            "max": 7.2
+          },
+          "serverMs": {
+            "p50": 9.3,
+            "p95": 10.1
+          },
+          "postings": {
+            "p50": 2552,
+            "max": 5299
+          },
+          "probed": {
+            "p50": 2077,
+            "max": 5128
+          },
+          "touched": {
+            "p50": 1887,
+            "max": 3961
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 6,
+            "hit": 6
+          }
+        },
+        "golden-mrn": {
+          "n": 3,
+          "dbMs": {
+            "p50": 4.8,
+            "p95": 4.9,
+            "p99": 4.9,
+            "max": 4.9
+          },
+          "serverMs": {
+            "p50": 7.4,
+            "p95": 7.5
+          },
+          "postings": {
+            "p50": 1620,
+            "max": 1624
+          },
+          "probed": {
+            "p50": 1620,
+            "max": 1624
+          },
+          "touched": {
+            "p50": 1361,
+            "max": 1367
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 3,
+            "hit": 3
+          }
+        },
+        "name": {
+          "n": 40,
+          "dbMs": {
+            "p50": 8.3,
+            "p95": 11.3,
+            "p99": 12,
+            "max": 12
+          },
+          "serverMs": {
+            "p50": 11,
+            "p95": 14.1
+          },
+          "postings": {
+            "p50": 5708,
+            "max": 14578
+          },
+          "probed": {
+            "p50": 4007,
+            "max": 8892
+          },
+          "touched": {
+            "p50": 2839,
+            "max": 4751
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "typo": {
+          "n": 40,
+          "dbMs": {
+            "p50": 9,
+            "p95": 12,
+            "p99": 13.5,
+            "max": 13.5
+          },
+          "serverMs": {
+            "p50": 12.2,
+            "p95": 14.7
+          },
+          "postings": {
+            "p50": 6525,
+            "max": 16576
+          },
+          "probed": {
+            "p50": 4758,
+            "max": 10778
+          },
+          "touched": {
+            "p50": 3443,
+            "max": 5284
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "prefix": {
+          "n": 40,
+          "dbMs": {
+            "p50": 8.8,
+            "p95": 11.2,
+            "p99": 11.5,
+            "max": 11.5
+          },
+          "serverMs": {
+            "p50": 11.5,
+            "p95": 14.1
+          },
+          "postings": {
+            "p50": 6295,
+            "max": 12163
+          },
+          "probed": {
+            "p50": 4917,
+            "max": 7936
+          },
+          "touched": {
+            "p50": 3034,
+            "max": 4935
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "preferred": {
+          "n": 40,
+          "dbMs": {
+            "p50": 8.9,
+            "p95": 11.7,
+            "p99": 11.9,
+            "max": 11.9
+          },
+          "serverMs": {
+            "p50": 11.8,
+            "p95": 14.5
+          },
+          "postings": {
+            "p50": 5902,
+            "max": 13237
+          },
+          "probed": {
+            "p50": 4056,
+            "max": 8695
+          },
+          "touched": {
+            "p50": 2857,
+            "max": 5186
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "mrn": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.3,
+            "p95": 5.7,
+            "p99": 6.6,
+            "max": 6.6
+          },
+          "serverMs": {
+            "p50": 7.9,
+            "p95": 8.3
+          },
+          "postings": {
+            "p50": 1474,
+            "max": 1579
+          },
+          "probed": {
+            "p50": 1474,
+            "max": 1579
+          },
+          "touched": {
+            "p50": 1307,
+            "max": 1390
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "surname-only": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.8,
+            "p95": 9.4,
+            "p99": 9.5,
+            "max": 9.5
+          },
+          "serverMs": {
+            "p50": 8.6,
+            "p95": 11.8
+          },
+          "postings": {
+            "p50": 2318,
+            "max": 8494
+          },
+          "probed": {
+            "p50": 2113,
+            "max": 5147
+          },
+          "touched": {
+            "p50": 1331,
+            "max": 3084
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        },
+        "2-letter": {
+          "n": 40,
+          "dbMs": {
+            "p50": 5.6,
+            "p95": 7.7,
+            "p99": 7.9,
+            "max": 7.9
+          },
+          "serverMs": {
+            "p50": 8,
+            "p95": 10.1
+          },
+          "postings": {
+            "p50": 1560,
+            "max": 4889
+          },
+          "probed": {
+            "p50": 1560,
+            "max": 4889
+          },
+          "touched": {
+            "p50": 1093,
+            "max": 2616
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        }
+      },
+      "misses": []
+    },
+    "100000": {
+      "practiceId": "pr_bench_100k",
+      "overall": {
+        "n": 300,
+        "dbMs": {
+          "p50": 12.6,
+          "p95": 33.5,
+          "p99": 44.2,
+          "max": 46.9
+        },
+        "serverMs": {
+          "p50": 15.5,
+          "p95": 36.6
+        },
+        "postings": {
+          "p50": 39141,
+          "max": 161004
+        },
+        "probed": {
+          "p50": 5412,
+          "max": 48025
+        },
+        "touched": {
+          "p50": 22725,
+          "max": 54361
+        },
+        "candidates": {
+          "p50": 50
+        },
+        "top3": {
+          "n": 220,
+          "hit": 215
+        }
+      },
+      "byCategory": {
+        "golden-name": {
+          "n": 4,
+          "dbMs": {
+            "p50": 10.5,
+            "p95": 33.2,
+            "p99": 33.2,
+            "max": 33.2
+          },
+          "serverMs": {
+            "p50": 13.3,
+            "p95": 35.6
+          },
+          "postings": {
+            "p50": 52826,
+            "max": 97196
+          },
+          "probed": {
+            "p50": 2520,
+            "max": 36425
+          },
+          "touched": {
+            "p50": 29320,
+            "max": 48173
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 4,
+            "hit": 4
+          }
+        },
+        "golden-preferred": {
+          "n": 7,
+          "dbMs": {
+            "p50": 12.7,
+            "p95": 14.2,
+            "p99": 14.2,
+            "max": 14.2
+          },
+          "serverMs": {
+            "p50": 15.6,
+            "p95": 17.2
+          },
+          "postings": {
+            "p50": 31100,
+            "max": 123881
+          },
+          "probed": {
+            "p50": 5412,
+            "max": 7311
+          },
+          "touched": {
+            "p50": 21215,
+            "max": 46385
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 7,
+            "hit": 7
+          }
+        },
+        "golden-typo": {
+          "n": 6,
+          "dbMs": {
+            "p50": 10.1,
+            "p95": 16.5,
+            "p99": 16.5,
+            "max": 16.5
+          },
+          "serverMs": {
+            "p50": 13.1,
+            "p95": 19.7
+          },
+          "postings": {
+            "p50": 25353,
+            "max": 52756
+          },
+          "probed": {
+            "p50": 2340,
+            "max": 10667
+          },
+          "touched": {
+            "p50": 18575,
+            "max": 39558
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 6,
+            "hit": 6
+          }
+        },
+        "golden-mrn": {
+          "n": 3,
+          "dbMs": {
+            "p50": 10.2,
+            "p95": 10.4,
+            "p99": 10.4,
+            "max": 10.4
+          },
+          "serverMs": {
+            "p50": 13,
+            "p95": 13.2
+          },
+          "postings": {
+            "p50": 14969,
+            "max": 14979
+          },
+          "probed": {
+            "p50": 3767,
+            "max": 3777
+          },
+          "touched": {
+            "p50": 13281,
+            "max": 13286
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 3,
+            "hit": 3
+          }
+        },
+        "name": {
+          "n": 40,
+          "dbMs": {
+            "p50": 12.5,
+            "p95": 21.8,
+            "p99": 37.7,
+            "max": 37.7
+          },
+          "serverMs": {
+            "p50": 15.4,
+            "p95": 24.6
+          },
+          "postings": {
+            "p50": 59857,
+            "max": 161004
+          },
+          "probed": {
+            "p50": 5506,
+            "max": 41732
+          },
+          "touched": {
+            "p50": 30327,
+            "max": 51582
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "typo": {
+          "n": 40,
+          "dbMs": {
+            "p50": 11.4,
+            "p95": 18.2,
+            "p99": 20,
+            "max": 20
+          },
+          "serverMs": {
+            "p50": 14.2,
+            "p95": 21.6
+          },
+          "postings": {
+            "p50": 58616,
+            "max": 117165
+          },
+          "probed": {
+            "p50": 4097,
+            "max": 20013
+          },
+          "touched": {
+            "p50": 31613,
+            "max": 54361
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 36
+          }
+        },
+        "prefix": {
+          "n": 40,
+          "dbMs": {
+            "p50": 13.7,
+            "p95": 32.8,
+            "p99": 36.4,
+            "max": 36.4
+          },
+          "serverMs": {
+            "p50": 16.8,
+            "p95": 35.5
+          },
+          "postings": {
+            "p50": 53804,
+            "max": 149834
+          },
+          "probed": {
+            "p50": 6805,
+            "max": 41732
+          },
+          "touched": {
+            "p50": 30106,
+            "max": 46481
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "preferred": {
+          "n": 40,
+          "dbMs": {
+            "p50": 13.2,
+            "p95": 21.7,
+            "p99": 28.9,
+            "max": 28.9
+          },
+          "serverMs": {
+            "p50": 16.1,
+            "p95": 24.7
+          },
+          "postings": {
+            "p50": 50375,
+            "max": 140858
+          },
+          "probed": {
+            "p50": 6201,
+            "max": 18672
+          },
+          "touched": {
+            "p50": 29025,
+            "max": 53553
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 39
+          }
+        },
+        "mrn": {
+          "n": 40,
+          "dbMs": {
+            "p50": 11,
+            "p95": 11.4,
+            "p99": 11.6,
+            "max": 11.6
+          },
+          "serverMs": {
+            "p50": 13.7,
+            "p95": 14.3
+          },
+          "postings": {
+            "p50": 14713,
+            "max": 15026
+          },
+          "probed": {
+            "p50": 3629,
+            "max": 3831
+          },
+          "touched": {
+            "p50": 13064,
+            "max": 13377
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": {
+            "n": 40,
+            "hit": 40
+          }
+        },
+        "surname-only": {
+          "n": 40,
+          "dbMs": {
+            "p50": 12.4,
+            "p95": 27.5,
+            "p99": 29.2,
+            "max": 29.2
+          },
+          "serverMs": {
+            "p50": 15,
+            "p95": 30.2
+          },
+          "postings": {
+            "p50": 26685,
+            "max": 79855
+          },
+          "probed": {
+            "p50": 5846,
+            "max": 44225
+          },
+          "touched": {
+            "p50": 14673,
+            "max": 35298
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        },
+        "2-letter": {
+          "n": 40,
+          "dbMs": {
+            "p50": 19.2,
+            "p95": 44.3,
+            "p99": 46.9,
+            "max": 46.9
+          },
+          "serverMs": {
+            "p50": 21.8,
+            "p95": 46.9
+          },
+          "postings": {
+            "p50": 17374,
+            "max": 48025
+          },
+          "probed": {
+            "p50": 17374,
+            "max": 48025
+          },
+          "touched": {
+            "p50": 12037,
+            "max": 25947
+          },
+          "candidates": {
+            "p50": 50
+          },
+          "top3": null
+        }
+      },
+      "misses": [
+        {
+          "q": "Micheal Smith",
+          "category": "typo",
+          "rank": null
+        },
+        {
+          "q": "Richard Gracia",
+          "category": "typo",
+          "rank": null
+        },
+        {
+          "q": "Liam Anderson",
+          "category": "preferred",
+          "rank": null
+        },
+        {
+          "q": "Debroah Johnson",
+          "category": "typo",
+          "rank": null
+        },
+        {
+          "q": "Betty Preez",
+          "category": "typo",
+          "rank": null
+        }
+      ]
+    }
+  },
+  "storage": {
+    "patients": 111000,
+    "gram_rows": 2762241,
+    "table_bytes": "235945984",
+    "index_bytes": "407674880",
+    "total_bytes": "643719168",
+    "patients_total_bytes": "35332096",
+    "per_index": {
+      "patient_grams_patient_idx": 40501248,
+      "patient_grams_pkey": 367173632
+    },
+    "rowsPerPatient": 24.9,
+    "gramBytesPerPatient": 5799,
+    "patientsBytesPerPatient": 318
+  }
+}

@@ -1,8 +1,8 @@
 import { sql } from "@/lib/db";
-import { queryGrams, verifyMatches } from "@/lib/blind-index";
+import { queryGrams, verifyMatches, type QueryGrams } from "@/lib/blind-index";
 import { decryptPatient, displayName } from "@/lib/patients";
 import { entryFromRow, isVisible, registryQuery, type ClinicianContext, type Plan, type RegistryResultData } from "@/lib/registry";
-import { rank, type Candidate, type FieldMatch, type ResultGroup, type ResultKind, type Strength } from "@/lib/ranker";
+import { RANKER, rank, type Candidate, type FieldMatch, type ResultGroup, type ResultKind, type Strength } from "@/lib/ranker";
 
 /**
  * Search service: the only entry point for Search. Deterministic, no model (ADR 0002).
@@ -56,11 +56,25 @@ export interface SearchResponse {
 /** Most candidates pulled from the index before decrypting and ranking. */
 const CANDIDATE_LIMIT = 50;
 
+/**
+ * Gram lookup tuning (#10; chosen by a sweep in bench/, README "Search at scale"). When every
+ * query gram is under the cap and at most preLimit patients match (e.g. the 40-patient demo
+ * practice), stage 1 keeps every match and results are the same as the single-stage lookup.
+ */
+export interface SearchTuning {
+  /** Grams whose posting list (gram_df.df) is at most this are probed in stage 1. */
+  probeDfCap: number;
+  /** The rarest this-many query grams are always probed, whatever their df. */
+  probeMinGrams: number;
+  /** Most stage-1 candidates rescored exactly in stage 2. */
+  preLimit: number;
+}
+
+export const SEARCH_TUNING: SearchTuning = { probeDfCap: 2000, probeMinGrams: 4, preLimit: 200 };
+
 interface PatientRow {
   id: string;
   enc: string;
-  gram_counts: Record<string, number>;
-  matches: { field: string; shared: number; words: number; full: boolean }[];
   today_at: string | null;
   last_opened_at: string | null;
 }
@@ -87,7 +101,31 @@ interface CtxRow {
   plan: Plan;
 }
 
-export async function search(params: SearchParams): Promise<SearchResponse> {
+/** A SQL statement with $1..$n placeholders and its parameter values. */
+export interface SqlStatement {
+  text: string;
+  values: unknown[];
+}
+
+/** Runs one statement and returns its rows. Injectable so the benchmark can run the real SQL on plain Postgres. */
+export type QueryFn = (text: string, values: unknown[]) => Promise<Record<string, unknown>[]>;
+
+const neonQuery: QueryFn = (text, values) => sql.query(text, values) as Promise<Record<string, unknown>[]>;
+
+/** Tagged template -> parameterized statement (same placeholder numbering as the Neon tag). */
+function stmt(strings: TemplateStringsArray, ...values: unknown[]): SqlStatement {
+  let text = strings[0];
+  for (let i = 1; i < strings.length; i++) text += `$${i}${strings[i]}`;
+  return { text, values };
+}
+
+export interface SearchDeps {
+  query?: QueryFn;
+  /** Benchmark override; production uses SEARCH_TUNING. */
+  tuning?: SearchTuning;
+}
+
+export async function search(params: SearchParams, deps: SearchDeps = {}): Promise<SearchResponse> {
   const started = performance.now();
   const q = queryGrams(params.practiceId, params.query);
   if (!q.grams.length) {
@@ -98,61 +136,12 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
   const rq = registryQuery(params.query);
 
   const dbStart = performance.now();
-  // One statement, one round trip: clinician gate context, patient candidates from the blind
-  // index, and page/action candidates from the registry come back as one row of JSON.
-  const [row] = (await sql`
-    with ctx as (
-      select c.id, c.practice_id, c.role, c.permissions, c.flags || p.flags as flags, p.plan
-      from clinicians c join practices p on p.id = c.practice_id
-      where c.id = ${params.clinicianId} and c.practice_id = ${params.practiceId}
-    ),
-    q(gram) as (select unnest(${q.grams}::text[])),
-    hits as (
-      select g.patient_id, g.field,
-             (count(*) filter (where g.kind = 'tri'))::int  as shared,
-             (count(*) filter (where g.kind = 'word'))::int as words,
-             bool_or(g.kind = 'full')                     as is_full
-      from patient_grams g join q on q.gram = g.gram
-      where g.practice_id = ${params.practiceId}
-        and exists (select 1 from ctx)
-      group by g.patient_id, g.field
-    ),
-    cand as (
-      select patient_id from hits group by patient_id
-      order by bool_or(is_full) desc, max(shared) desc limit ${CANDIDATE_LIMIT}
-    ),
-    pat as (
-      select p.id, p.enc, p.gram_counts,
-             (select json_agg(json_build_object('field', h.field, 'shared', h.shared, 'words', h.words, 'full', h.is_full))
-                from hits h where h.patient_id = p.id) as matches,
-             (select min(a.starts_at) from appointments a join practices pr on pr.id = a.practice_id
-                where a.patient_id = p.id and a.clinician_id = ${params.clinicianId}
-                  and (a.starts_at at time zone pr.timezone)::date = (now() at time zone pr.timezone)::date) as today_at,
-             (select r.last_opened_at from recents r
-                where r.clinician_id = ${params.clinicianId} and r.kind = 'patient' and r.ref_id = p.id) as last_opened_at
-      from cand join patients p on p.id = cand.patient_id
-    ),
-    term_hits as (
-      select t.entry_id as id, t.field, cardinality(t.tris) as total,
-             cardinality(array(select unnest(t.tris) intersect select unnest(${rq.tris}::text[]))) as shared,
-             cardinality(array(select unnest(t.toks) intersect select unnest(${rq.tokens}::text[]))) as words,
-             t.norm = ${rq.norm} as is_full
-      from registry_terms t
-      where (t.tris && ${rq.tris}::text[] or t.norm = ${rq.norm})
-        and exists (select 1 from ctx)
-    ),
-    reg as (
-      select e.key, e.kind, e.label, e.description, e.href, e.gate_permission, e.gate_plan, e.gate_flag,
-             json_agg(json_build_object('field', h.field, 'shared', h.shared, 'total', h.total, 'words', h.words, 'full', h.is_full)) as matches,
-             (select r.last_opened_at from recents r
-                where r.clinician_id = ${params.clinicianId} and r.kind = e.kind and r.ref_id = e.key) as last_opened_at
-      from term_hits h join registry_entries e on e.id = h.id
-      group by e.id
-    )
-    select (select row_to_json(ctx) from ctx) as ctx,
-           coalesce((select json_agg(pat) from pat), '[]'::json) as patients,
-           coalesce((select json_agg(reg) from reg), '[]'::json) as registry
-  `) as { ctx: CtxRow | null; patients: PatientRow[]; registry: RegistryRow[] }[];
+  const statement = searchStatement(params, q, rq, deps.tuning);
+  const [row] = (await (deps.query ?? neonQuery)(statement.text, statement.values)) as unknown as {
+    ctx: CtxRow | null;
+    patients: PatientRow[];
+    registry: RegistryRow[];
+  }[];
   const dbMs = performance.now() - dbStart;
   const rows = row?.patients ?? [];
 
@@ -236,6 +225,149 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
     serverMs: round(performance.now() - started),
     dbMs: round(dbMs),
   };
+}
+
+/**
+ * The search statement. One statement, one round trip: clinician gate context, patient
+ * candidates from the blind index, and page/action candidates from the registry come back
+ * as one row of JSON. Exported so the scale benchmark (bench/) runs exactly this SQL.
+ */
+export function searchStatement(
+  params: Pick<SearchParams, "practiceId" | "clinicianId">,
+  q: QueryGrams,
+  rq: ReturnType<typeof registryQuery>,
+  tuning: SearchTuning = SEARCH_TUNING,
+): SqlStatement {
+  const { probeDfCap, probeMinGrams, preLimit } = tuning;
+  const tri = Math.max(1, q.triCount);
+  const tok = Math.max(1, q.tokenCount);
+  return stmt`
+    with ctx as (
+      select c.id, c.practice_id, c.role, c.permissions, c.flags || p.flags as flags, p.plan
+      from clinicians c join practices p on p.id = c.practice_id
+      where c.id = ${params.clinicianId} and c.practice_id = ${params.practiceId}
+    ),
+    q(gram) as (select unnest(${q.grams}::text[])),
+    -- Stage 1 probes the index with the query's rare grams only: every gram whose posting list
+    -- is under the cap, plus the rarest few (so an all-common query like "ma" still probes).
+    -- Common grams ("  m", " jo", "son") are skipped here and counted in stage 2.
+    qdf as (
+      select q.gram, row_number() over (order by coalesce(d.df, 0), q.gram) as rn, coalesce(d.df, 0) as df
+      from q left join gram_df d on d.practice_id = ${params.practiceId} and d.gram = q.gram
+    ),
+    probe as (select gram from qdf where df <= ${probeDfCap}::int or rn <= ${probeMinGrams}::int),
+    skipped as (select array_agg(gram) as grams from qdf where gram not in (select gram from probe)),
+    today as (
+      select a.patient_id, min(a.starts_at) as starts_at
+      from appointments a join practices pr on pr.id = a.practice_id
+      where a.clinician_id = ${params.clinicianId} and a.practice_id = ${params.practiceId}
+        and (a.starts_at at time zone pr.timezone)::date = (now() at time zone pr.timezone)::date
+      group by a.patient_id
+    ),
+    recent as (
+      select r.ref_id as patient_id, r.last_opened_at from recents r
+      where r.clinician_id = ${params.clinicianId} and r.kind = 'patient'
+    ),
+    -- Stage 1: per-field overlap on the probed grams (index-only scan of their posting lists).
+    probe_hits as (
+      select g.patient_id, g.field,
+             (count(*) filter (where g.kind = 'tri'))::int  as shared,
+             (count(*) filter (where g.kind = 'word'))::int as words,
+             bool_or(g.kind = 'full')                     as is_full
+      from patient_grams g join probe on probe.gram = g.gram
+      where g.practice_id = ${params.practiceId}
+        and exists (select 1 from ctx)
+      group by g.patient_id, g.field
+    ),
+    pre as (
+      (select patient_id from probe_hits group by patient_id
+       order by bool_or(is_full) desc, max(shared + words) desc
+       limit ${preLimit}::int)
+      union
+      -- Today's and recent patients always reach scoring: the ranker boosts them on ties.
+      select patient_id from today
+      union
+      (select patient_id from recent order by last_opened_at desc limit 20)
+    ),
+    -- Per-field trigram totals (ranker precision) for the candidates: one pkey lookup each.
+    pre_totals as (
+      select pre.patient_id, pt.gram_counts from pre join patients pt on pt.id = pre.patient_id
+    ),
+    -- Stage 2, only when stage 1 skipped common grams: count those for the stage-1 candidates.
+    -- Lateral = one patient_id index probe per candidate (~30 rows, stored together), never a
+    -- scan of the common grams' posting lists. The array test keeps the planner off the
+    -- gram-leading primary key (one descent per gram per patient; see bench-explain-*.txt).
+    extra as (
+      select pre.patient_id, x.field, x.shared, x.words, false as is_full
+      from pre cross join lateral (
+        select g.field,
+               (count(*) filter (where g.kind = 'tri'))::int  as shared,
+               (count(*) filter (where g.kind = 'word'))::int as words
+        from patient_grams g
+        where g.patient_id = pre.patient_id and g.practice_id = ${params.practiceId}
+          and array[g.gram] <@ (select grams from skipped)
+        group by g.field
+      ) x
+      where (select grams from skipped) is not null
+    ),
+    -- Exact per-field overlap over every query gram, for the candidates; plus the field's
+    -- trigram total for the cut below.
+    hits as (
+      select h.patient_id, h.field, sum(h.shared)::int as shared, sum(h.words)::int as words,
+             bool_or(h.is_full) as is_full,
+             coalesce((max(pt.gram_counts ->> h.field))::int, sum(h.shared)::int) as total
+      from (
+        select ph.patient_id, ph.field, ph.shared, ph.words, ph.is_full
+        from probe_hits ph join pre on pre.patient_id = ph.patient_id
+        union all
+        select * from extra
+      ) h join pre_totals pt on pt.patient_id = h.patient_id
+      group by h.patient_id, h.field
+    ),
+    -- Keep the best CANDIDATE_LIMIT by the ranker's own text score (+ today/recent boosts),
+    -- so the cut agrees with the final order (src/lib/ranker.ts RANKER weights).
+    cand as (
+      select h.patient_id
+      from hits h
+      group by h.patient_id
+      order by bool_or(h.is_full) desc,
+               max(${RANKER.COVERAGE_WEIGHT}::float8 * least(1, h.shared::float8 / ${tri}::float8)
+                 + ${RANKER.PRECISION_WEIGHT}::float8 * least(1, h.shared::float8 / greatest(1, h.total))
+                 + ${RANKER.WORD_BONUS}::float8 * least(1, h.words::float8 / ${tok}::float8))
+               + case when h.patient_id in (select patient_id from today) then ${RANKER.TODAY_BOOST}::float8 else 0 end
+               + case when h.patient_id in (select patient_id from recent) then ${RANKER.RECENT_BOOST}::float8 else 0 end desc,
+               h.patient_id
+      limit ${CANDIDATE_LIMIT}
+    ),
+    -- Only ids, ciphertext and boosts go back: candidates are re-scored from plaintext after
+    -- decryption (verifyMatches), so the SQL's counts only decide which 50 make the cut.
+    pat as (
+      select p.id, p.enc, t.starts_at as today_at, r.last_opened_at
+      from cand join patients p on p.id = cand.patient_id
+        left join today t on t.patient_id = p.id
+        left join recent r on r.patient_id = p.id
+    ),
+    term_hits as (
+      select t.entry_id as id, t.field, cardinality(t.tris) as total,
+             cardinality(array(select unnest(t.tris) intersect select unnest(${rq.tris}::text[]))) as shared,
+             cardinality(array(select unnest(t.toks) intersect select unnest(${rq.tokens}::text[]))) as words,
+             t.norm = ${rq.norm} as is_full
+      from registry_terms t
+      where (t.tris && ${rq.tris}::text[] or t.norm = ${rq.norm})
+        and exists (select 1 from ctx)
+    ),
+    reg as (
+      select e.key, e.kind, e.label, e.description, e.href, e.gate_permission, e.gate_plan, e.gate_flag,
+             json_agg(json_build_object('field', h.field, 'shared', h.shared, 'total', h.total, 'words', h.words, 'full', h.is_full)) as matches,
+             (select r.last_opened_at from recents r
+                where r.clinician_id = ${params.clinicianId} and r.kind = e.kind and r.ref_id = e.key) as last_opened_at
+      from term_hits h join registry_entries e on e.id = h.id
+      group by e.id
+    )
+    select (select row_to_json(ctx) from ctx) as ctx,
+           coalesce((select json_agg(pat) from pat), '[]'::json) as patients,
+           coalesce((select json_agg(reg) from reg), '[]'::json) as registry
+  `;
 }
 
 function round(n: number) {
