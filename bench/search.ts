@@ -128,7 +128,10 @@ async function main() {
       qs.push({
         q: `${c.firstName} ${pre}`,
         category: "prefix",
-        accept: people.filter((p) => normalize(p.firstName) === normalize(c.firstName) && normalize(p.lastName).startsWith(pre)).map((p) => p.id),
+        // First or preferred name (a "Linda (Mary) Smith" is a fair answer to "mary smit").
+        accept: people
+          .filter((p) => [p.firstName, p.preferredName].some((f) => f && normalize(f) === normalize(c.firstName)) && normalize(p.lastName).startsWith(pre))
+          .map((p) => p.id),
       });
       let d = sample();
       while (!d.preferredName) d = sample();
