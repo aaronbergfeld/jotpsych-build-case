@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local db/seed.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.145",
@@ -25,7 +28,9 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.18",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.26.1"
 }
