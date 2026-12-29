@@ -356,3 +356,11 @@ describe("local normalize mirrors blind-index", () => {
     for (const t of ["Zoë Martínez", "O'Brien’s", "PHQ-9?", "  Gutiérrez-Ruiz  "]) expect(normalize(t)).toBe(bi.normalize(t));
   });
 });
+
+describe("not-sure options", () => {
+  it("never offer shared-letters noise as a patient option", () => {
+    const mentions = [{ span: "maya", candidates: [{ ...MAYA, ref: "p1" }, { ...MAIA, ref: "p2" }, { ...MARCOS, ref: "p3" }] }];
+    const { result } = validateOutput(base({ mentions }, { kind: "unclear", action_key: null }));
+    expect(result.kind === "not_sure" && result.options.map((o) => (o.kind === "patient" ? o.id : o.key))).toEqual(["pt_001", "pt_002"]);
+  });
+});

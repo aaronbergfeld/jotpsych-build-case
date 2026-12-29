@@ -461,7 +461,12 @@ export function validateOutput(input: ValidateInput): Validated {
     result: { kind: "not_sure", reason, options, ...(pendingCard ? { pendingCard } : {}) },
     notes,
   });
-  const mentionOptions = () => mentions.flatMap((m) => m.candidates).slice(0, 5).map(patientOption);
+  // Patients worth offering: exact or similar-spelling matches only (never shared-letters noise).
+  const mentionOptions = () =>
+    mentions
+      .flatMap((m) => m.candidates.filter((c) => matchType(m.span, c.label) !== "partial"))
+      .slice(0, 5)
+      .map(patientOption);
 
   // ---- How-to answers: only link pages/actions the clinician can open. ----
   if (output.kind === "answer") {
