@@ -1,0 +1,76 @@
+"use client";
+
+import { useState } from "react";
+import { HomeBar } from "@/components/home-bar";
+import type { SearchResult } from "@/components/use-search";
+import { CLINICIANS, PRACTICES, type DemoClinician } from "@/lib/demo";
+
+/** Thin recreation of Home: demo identity switch, the Home bar, and what was opened. */
+export function Home() {
+  const [clinician, setClinician] = useState<DemoClinician>(CLINICIANS[0]);
+  const [opened, setOpened] = useState<SearchResult | null>(null);
+  const practice = Object.values(PRACTICES).find((p) => p.id === clinician.practiceId)!;
+
+  function onOpen(r: SearchResult) {
+    setOpened(r);
+    void fetch("/api/recents", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ practice: practice.id, clinician: clinician.id, kind: r.kind, id: r.id }),
+    });
+  }
+
+  return (
+    <div className="flex min-h-full flex-1 flex-col bg-zinc-50 text-zinc-900">
+      <header className="flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-white px-6 py-3">
+        <span className="font-semibold text-indigo-700">JotPsych</span>
+        <span className="text-sm text-zinc-400">Home</span>
+        <div className="ml-auto flex items-center gap-2 text-sm">
+          <label htmlFor="who" className="text-zinc-500">
+            Signed in as
+          </label>
+          <select
+            id="who"
+            value={clinician.id}
+            onChange={(e) => {
+              setClinician(CLINICIANS.find((c) => c.id === e.target.value)!);
+              setOpened(null);
+            }}
+            className="rounded-md border border-zinc-300 bg-white px-2 py-1"
+          >
+            {Object.values(PRACTICES).map((p) => (
+              <optgroup key={p.id} label={`${p.name} (${p.state})`}>
+                {CLINICIANS.filter((c) => c.practiceId === p.id).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}, {c.role}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 pt-20">
+        <div>
+          <h1 className="text-2xl font-semibold">Welcome back, {clinician.name.split(",")[0]}</h1>
+          <p className="text-sm text-zinc-500">
+            {practice.name} · {practice.state}
+          </p>
+        </div>
+        <HomeBar practiceId={practice.id} clinicianId={clinician.id} onOpen={onOpen} />
+        {opened && (
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm">
+            <p className="text-xs uppercase tracking-wide text-zinc-400">Opened {opened.kind}</p>
+            <p className="font-medium">{opened.label}</p>
+            {opened.detail && <p className="text-zinc-500">{opened.detail}</p>}
+            <p className="mt-2 text-xs text-zinc-400">
+              The chart itself is out of scope for this prototype. Opening it records a Recent, which boosts it in
+              later searches.
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
