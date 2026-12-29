@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import { queryGrams } from "@/lib/blind-index";
+import { queryGrams, verifyMatches } from "@/lib/blind-index";
 import { decryptPatient, displayName } from "@/lib/patients";
 import { entryFromRow, isVisible, registryQuery, type ClinicianContext, type Plan, type RegistryResultData } from "@/lib/registry";
 import { rank, type Candidate, type FieldMatch, type ResultGroup, type ResultKind, type Strength } from "@/lib/ranker";
@@ -156,15 +156,13 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
   const dbMs = performance.now() - dbStart;
   const rows = row?.patients ?? [];
 
-  const patientCandidates: Candidate<PatientResultData>[] = rows.map((r) => {
+  // The index only proposes candidates; each one is re-scored from its decrypted fields
+  // (verifyMatches), so ranking doesn't depend on the index format (ADR 0001): a truncated
+  // index's false-positive candidates come back with no matches and are dropped here.
+  const patientCandidates: Candidate<PatientResultData>[] = rows.flatMap((r) => {
     const p = decryptPatient(r.id, r.enc);
-    const matches: FieldMatch[] = r.matches.map((m) => ({
-      field: m.field,
-      shared: m.shared,
-      total: r.gram_counts[m.field] ?? m.shared,
-      words: m.words,
-      full: m.full,
-    }));
+    const matches: FieldMatch[] = verifyMatches(p, params.query);
+    if (!matches.length) return [];
     return {
       kind: "patient",
       id: p.id,
