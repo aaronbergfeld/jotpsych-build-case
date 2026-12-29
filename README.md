@@ -15,7 +15,7 @@ _What I built and why it is the highest-leverage first version for clinicians an
 ## How it works
 _Architecture, data flow, where AI is used and where it isn't._
 
-**Patient search (Slice 1).** Patient name, preferred name, and MRN are encrypted app-side (AES-256-GCM, `PATIENT_DATA_KEY`) in `patients.enc`. The index (`patient_grams`) holds only keyed HMACs (`BLIND_INDEX_KEY`, derived per practice) of normalized padded trigrams, whole words, and the whole field value (ADR 0001). A query is hashed the same way; one Postgres round trip returns per-field gram overlap, today's appointment, and recents for up to 50 candidates; the server decrypts those and the pure ranker orders them: exact name/MRN first, then text score plus small today/recent boosts (ties go to today's patient). Strong match = top explains >= 80% of the query's trigrams and leads the runner-up by >= 0.1 (or is the only exact match). No model on this path (ADR 0002).
+**Patient search (Slice 1).** Patient name, preferred name, and MRN are encrypted app-side (AES-256-GCM, `PATIENT_DATA_KEY`) in `patients.enc`. The index (`patient_grams`) holds only keyed HMACs (`BLIND_INDEX_KEY`, derived per practice) of normalized padded trigrams (index format v2; v1 also stored whole-word and whole-value hashes, dropped after the leak simulation below; ADR 0001). A query is hashed the same way; one Postgres round trip returns trigram overlap, today's appointment, and recents for up to 50 candidates; the server decrypts those, re-scores each from plaintext (`verifyMatches`: shared trigrams, whole words, exact field), and the pure ranker orders them: exact name/MRN first, then text score plus small today/recent boosts (ties go to today's patient). Strong match = top explains >= 80% of the query's trigrams and leads the runner-up by >= 0.1 (or is the only exact match). No model on this path (ADR 0002).
 
 - `src/lib/blind-index.ts`: normalize, trigrams, `indexRows`, `queryGrams`
 - `src/lib/ranker.ts`: `rank()`; thresholds in `RANKER`
@@ -127,11 +127,46 @@ The remaining phrasing misses are mostly multi-word queries where the best alias
     - On "send a questionnaire", the Trialer's strong match opens Send form directly with no patient. I accept that as well as a card, since it's the same flow.
     - A "not sure" reply that offers the expected action as a choice counts as the action being identified.
 
+## Decision: what the blind index leaks (issue #11)
+ADR 0001 claimed the blind index doesn't widen PHI exposure. I tested that claim. `pnpm attack:sim` (offline, synthetic only, ~12 min) builds a 20k-patient practice with census-shaped names, indexes it with the real `indexRows`, and attacks a dump of (patient, field, kind, hash) rows with no key. There are three attackers:
+- **passive**: frequency analysis against public name statistics, bootstrapped.
+- **chosen25**: also created 25 patients with common names and can read the index.
+- **oracle**: knows gram -> hash for every dictionary name. That's a leaked key: the upper bound.
+
+Results are in `evals/results/attack-sim.json`. Each cell is the % of patients whose surname / first name / full name is recovered. Quality is the 20 golden patient queries, plus candidate growth with those 40 patients inside a 20k practice.
+
+| index config | passive | chosen25 | oracle | golden top-1 / top-3 | candidates, rows scanned (x v1) |
+|---|---|---|---|---|---|
+| **v1** (tri + word + full, 96-bit) | 5.3 / 23.6 / 1.3 | 15.1 / 39.1 / 6.4 | 89.8 / 92.5 / 83.1 | 20/20, 20/20 | 1.00, 1.00 |
+| drop `full` | 5.6 / 23.5 / 1.4 | 15.2 / 39.2 / 6.3 | 89.8 / 92.5 / 83.1 | 20/20, 20/20 | 1.00, 1.00 |
+| **drop `full` + `word` (v2, shipped)** | **1.2 / 2.0 / 0.1** | **6.1 / 8.9 / 1.6** | 89.5 / 92.1 / 83.1 | 20/20, 20/20 | 1.00, 0.99 |
+| all kinds, 16-bit HMAC | 9.9 / 25.6 / 2.7 | 17.8 / 36.5 / 7.1 | 89.8 / 92.4 / 83.1 | 20/20, 20/20 | 1.01, 1.01 (6 false positives in top 50) |
+| tri only, 12-bit | 0.5 / 1.1 / 0 | 5.1 / 6.5 / 1.1 | 89.5 / 92.1 / 83.1 | 20/20, 20/20 | 1.19, 1.17 |
+| tri only, 8-bit | 1.1 / 0.7 / 0 | 4.3 / 8.3 / 0.8 | 88.3 / 91.5 / 81.6 | 20/20, 20/20 | 3.46, 4.43 (10 false positives in top 50) |
+| v1 + pad tri rows to x8 | 4.8 / 22.8 / 1.2 | 13.2 / 38.8 / 5.2 | 89.8 / 92.5 / 83.1 | 20/20, 20/20 | 1.00, 1.00 |
+| tri only + pad x8 | 1.9 / 2.1 / 0 | 6.7 / 11.8 / 0.8 | 89.1 / 91.3 / 83.1 | 20/20, 20/20 | 1.00, 0.99 |
+| tri only, 12-bit + pad x8 | 0.6 / 0.8 / 0 | 6.6 / 11.0 / 0.9 | 88.8 / 91.2 / 82.6 | 20/20, 20/20 | 1.22, 1.20 |
+
+- **The `word` hashes were the leak.** Each word hash is an exact token, so its count is a name's frequency. Its trigram signature also gives the word's exact length. On v1, common names (top 100) leaked to the passive attacker at 21% of surnames and 48% of first names. With chosen25 that was 62% / 75%.
+- **Truncation (Bloom-style collisions) doesn't pay.** A name has 6–10 trigrams, so even 256 buckets identify a dictionary name: the oracle still gets 88%. Candidate sets and scanned rows grow fast. Truncated `full` hashes even push false exact matches up the SQL candidate order.
+- **Padding** hides name length (what `gram_counts` showed to anyone holding the patients table), but the trigrams still identify the name.
+- **Per-practice keys** make two practices' hashes unrelated. With one global key, 100% of patients shared by two practices link by full-name hash, and the practices share 90% of trigram hashes. With per-practice keys, both are 0. Per-practice keys also keep each practice its own small frequency population. At 500–2,000 patients, the passive attacker gets about a quarter of what it gets at 20k. They don't stop analysis inside one practice.
+- **Shipped: index format v2.**
+  - Trigrams only, 96-bit, per-practice keys, and no `gram_counts`.
+  - Search re-scores the ≤50 decrypted candidates from plaintext (`verifyMatches`), so ranking inputs are unchanged. All 86 golden outcomes are identical against the real DB with plaintext re-scoring on v1 (`evals/results/search-v1-plaintext-rescore.json`).
+  - `BLIND_INDEX_FORMAT=v1` switches back. `pnpm reindex --format v2 [--keep-old]` rebuilds the index from the encrypted patients.
+- **Residual risk:** the index is only as safe as the key and the index table's access control. Whoever can compute hashes recovers ~90% of names. The passive attacker here is a lower bound; published graph-matching attacks on q-gram encodings do better. Production needs:
+  - KMS-held keys, with per-practice key versions
+  - rotation as a background re-index per practice (~25 rows per patient)
+  - `patient_grams` readable only by the search service
+  - alerts on bulk patient creation (ADR 0001)
+
 ## Open questions & how I'd find out
 | Unknown | How I'd resolve it |
 |---|---|
 | Does Suggest beat Blank on trialer activation? | The A/B: compare 7-day ladder completion and `result_selected` from the empty bar, by variant, Trialers only |
 | Is "opened the flow" the right definition of "ran an action"? | Prototype records on open; prod should record on flow completion (note saved, form sent). Compare drop-off between open and complete |
+| How much do trigram hashes still leak to a stronger attacker? | Run a graph-matching attack (published for q-gram Bloom encodings) in `evals/attack/sim.ts`; test a dictionary that also covers rare surnames, plus trigram chaining |
 | Are the Established thresholds (5 patients, 5 appointments) right? | Plot practice counts against Search vs empty-bar usage; also count notes, which this slice doesn't model |
 
 ## Path to production
@@ -145,6 +180,8 @@ pnpm db:migrate && pnpm db:seed   # idempotent; seed is synthetic and re-runnabl
 pnpm db:seed:registry             # registry only; keeps generated aliases, replaces hand-written ones
 pnpm test                         # unit tests (vitest)
 pnpm eval:search --label before   # search golden set against the DB
+pnpm attack:sim                   # blind-index leak simulation, in memory, synthetic (~12 min; --n 5000 --quick for a fast pass)
+pnpm reindex --format v2 --dry-run   # rebuild patient_grams from encrypted patients (drop --dry-run to write)
 pnpm aliases:generate --dry-run   # propose aliases, write evals/results/aliases-proposed.json for review
 pnpm aliases:generate --apply     # write the reviewed file (no model call); omit both flags to propose + write
 pnpm dev
