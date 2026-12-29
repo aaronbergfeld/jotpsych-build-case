@@ -196,7 +196,9 @@ export function extractNameSpans(text: string, maxSpans = 3, maxTokens = 3): str
     if (run.length) spans.push(run.slice(0, maxTokens).join(" "));
     run = [];
   };
-  for (const t of tokens(normalize(text))) {
+  // Possessives: "priya's session" -> "priya" (normalize would make it "priyas", a near-miss).
+  const unpossessed = text.replace(/([a-z])['\u2019]s\b/gi, "$1");
+  for (const t of tokens(normalize(unpossessed))) {
     const isName = t.length >= 2 && !STOP.has(t) && !/\d/.test(t);
     if (isName) run.push(t);
     else flush();

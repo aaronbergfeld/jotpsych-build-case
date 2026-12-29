@@ -86,6 +86,9 @@ describe("extractNameSpans", () => {
     ["schedule liz for next tuesday at 3pm", ["liz"]],
     ["record session with bobby", ["bobby"]],
     ["send maya thompson the gad7", ["maya thompson"]],
+    // Found by the Ask eval: a possessive became "priyas", one edit from "priya", so "not sure".
+    ["start recording priya's session", ["priya"]],
+    ["open liz’s chart", ["liz"]],
     ["how do I change insurance settings", ["change"].filter(() => false)],
   ])("%s", (t, want) => expect(extractNameSpans(t)).toEqual(want));
 });
