@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { HomeBar } from "@/components/home-bar";
 import type { SearchResult } from "@/components/use-search";
 import { CLINICIANS, PRACTICES, type DemoClinician } from "@/lib/demo";
@@ -9,6 +10,7 @@ import { CLINICIANS, PRACTICES, type DemoClinician } from "@/lib/demo";
 export function Home() {
   const [clinician, setClinician] = useState<DemoClinician>(CLINICIANS[0]);
   const [opened, setOpened] = useState<SearchResult | null>(null);
+  const router = useRouter();
   const practice = Object.values(PRACTICES).find((p) => p.id === clinician.practiceId)!;
 
   function onOpen(r: SearchResult) {
@@ -18,6 +20,9 @@ export function Home() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ practice: practice.id, clinician: clinician.id, kind: r.kind, id: r.id }),
     });
+    // Pages and actions open their (stub) route; patients stay on Home (charts are out of scope).
+    const href = r.kind !== "patient" ? (r.data as { href?: string } | undefined)?.href : undefined;
+    if (href) router.push(`${href}?${new URLSearchParams({ practice: practice.id, clinician: clinician.id })}`);
   }
 
   return (

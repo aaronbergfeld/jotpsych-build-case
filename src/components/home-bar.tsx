@@ -104,7 +104,7 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          placeholder={placeholder ?? "Search patients, or ask Jot…"}
+          placeholder={placeholder ?? "Search patients, pages and actions, or ask Jot…"}
           aria-label="Home bar"
           role="combobox"
           aria-expanded={showPanel}
@@ -173,6 +173,7 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
             <p className="border-t border-zinc-100 px-4 pt-2 text-xs text-zinc-400">
               {data.strength === "strong" ? "Strong match: Enter opens it" : "Weak match: Enter would ask Jot"} · ↑↓ to
               move · Esc to clear
+              {data.hiddenByGates > 0 && ` · ${data.hiddenByGates} hidden by your role, plan or flags`}
             </p>
           )}
         </div>
