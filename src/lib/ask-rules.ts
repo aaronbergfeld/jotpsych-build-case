@@ -1,4 +1,3 @@
-import { normalize, tokens } from "@/lib/blind-index";
 import { REGISTRY_SEED } from "@/lib/registry-data";
 
 /**
@@ -8,6 +7,21 @@ import { REGISTRY_SEED } from "@/lib/registry-data";
  *  - patient disambiguation (deterministic; the model must agree with it),
  *  - per-action slots and post-validation of the model's output into a card / answer / not sure.
  */
+
+/** Same normalizer as blind-index.ts, kept local so this module stays client-safe (no node:crypto). */
+export function normalize(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['\u2019`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function tokens(normalized: string): string[] {
+  return normalized ? normalized.split(" ") : [];
+}
 
 // ---------------------------------------------------------------------------------------------
 // Types shared by the resolver, the route and the UI

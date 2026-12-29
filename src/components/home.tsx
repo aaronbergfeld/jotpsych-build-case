@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HomeBar } from "@/components/home-bar";
+import { AskPanel } from "@/components/ask-panel";
+import { useAsk } from "@/components/use-ask";
 import type { SearchResult } from "@/components/use-search";
 import { CLINICIANS, PRACTICES, type DemoClinician } from "@/lib/demo";
 
@@ -13,6 +15,9 @@ export function Home() {
   const [opened, setOpened] = useState<SearchResult | null>(null);
   const router = useRouter();
   const practice = Object.values(PRACTICES).find((p) => p.id === clinician.practiceId)!;
+
+  // Ask (Slice 5): Enter on a weak match or a request goes to Jot; strong matches open directly.
+  const ask = useAsk(practice.id, clinician.id, onOpen);
 
   function onOpen(r: SearchResult) {
     setOpened(r);
@@ -67,7 +72,8 @@ export function Home() {
             {practice.name} · {practice.state}
           </p>
         </div>
-        <HomeBar practiceId={practice.id} clinicianId={clinician.id} onOpen={onOpen} />
+        <HomeBar practiceId={practice.id} clinicianId={clinician.id} onOpen={onOpen} onEnter={ask.onEnter} />
+        <AskPanel state={ask.state} practiceId={practice.id} clinicianId={clinician.id} onDismiss={ask.reset} />
         {opened && (
           <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm">
             <p className="text-xs uppercase tracking-wide text-zinc-400">Opened {opened.kind}</p>

@@ -348,3 +348,11 @@ describe("resolveAsk (mocked model)", () => {
     expect(p).toContain("(none: no words in the text matched a patient)");
   });
 });
+
+describe("local normalize mirrors blind-index", () => {
+  it("matches", async () => {
+    const bi = await import("@/lib/blind-index");
+    const { normalize } = await import("@/lib/ask-rules");
+    for (const t of ["Zoë Martínez", "O'Brien’s", "PHQ-9?", "  Gutiérrez-Ruiz  "]) expect(normalize(t)).toBe(bi.normalize(t));
+  });
+});
