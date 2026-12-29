@@ -1,0 +1,3 @@
+# No language model on the keystroke path; LLMs enrich the index offline and run only on Ask
+
+Search runs on every keystroke and has to come back in tens of milliseconds at near-zero cost, so it's deterministic: index lookups and ranking rules only. A language model is used (1) offline, to write the aliases clinicians actually type for each page and action, stored in the index; and (2) only when Enter on a weak match hands the text to Jot (Ask), which makes one typed call that returns an action card or an answer. This keeps latency and cost bounded by Enter presses rather than keystrokes, and gives "one bar" without building a second chatbot.
