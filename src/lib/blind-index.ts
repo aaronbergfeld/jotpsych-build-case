@@ -92,12 +92,21 @@ function masterKey(): string {
   return DEV_FALLBACK_KEY;
 }
 
+/**
+ * Index key versions (#12). Version 1 is the key the index has always used, HMAC(master,
+ * "practice:<id>"); version n > 1 is HMAC(master, "practice:<id>:v<n>"). Rotating a practice
+ * to a new version re-hashes its index with an unrelated key (`pnpm rotate-key`), with no new
+ * secret to store. practices.index_key_version says which version search reads.
+ */
+export const FIRST_KEY_VERSION = 1;
+
 const scopeKeys = new Map<string, Buffer>();
-function scopeKey(scope: string): Buffer {
-  const cacheKey = `${masterKey()}\u0000${scope}`;
+function scopeKey(scope: string, version = FIRST_KEY_VERSION): Buffer {
+  const cacheKey = `${masterKey()}\u0000${scope}\u0000${version}`;
   let key = scopeKeys.get(cacheKey);
   if (!key) {
-    key = createHmac("sha256", masterKey()).update(`practice:${scope}`).digest();
+    const label = version === FIRST_KEY_VERSION ? `practice:${scope}` : `practice:${scope}:v${version}`;
+    key = createHmac("sha256", masterKey()).update(label).digest();
     scopeKeys.set(cacheKey, key);
   }
   return key;
@@ -120,9 +129,9 @@ export function truncateDigest(digest: Buffer, bits: number): string {
   return out.toString("base64url");
 }
 
-/** Keyed hash of one plaintext gram, base64url. 96 bits by default (v1). */
-export function hashGram(scope: string, kind: GramKind, gram: string, bits = 96): string {
-  return truncateDigest(createHmac("sha256", scopeKey(scope)).update(`${kind}:${gram}`).digest(), bits);
+/** Keyed hash of one plaintext gram, base64url. 96 bits by default, key version 1 by default. */
+export function hashGram(scope: string, kind: GramKind, gram: string, bits = 96, keyVersion = FIRST_KEY_VERSION): string {
+  return truncateDigest(createHmac("sha256", scopeKey(scope, keyVersion)).update(`${kind}:${gram}`).digest(), bits);
 }
 
 /** Lowercase, strip accents, drop apostrophes, turn other punctuation into spaces. */
@@ -176,6 +185,8 @@ export function fieldValues(p: PatientIdentity): Record<IndexedField, string | n
 export interface IndexOpts {
   /** Randomness for dummy grams (tests and the attack simulation pass a seeded one). */
   random?: () => number;
+  /** Index key version to hash with (default 1). */
+  keyVersion?: number;
 }
 
 function randomHash(bits: number, random?: () => number): string {
@@ -210,9 +221,10 @@ export function indexRows(
       seen.add(gram);
       rows.push({ field, kind, gram });
     };
-    if (kinds.has("tri")) for (const g of trigrams(norm)) add("tri", hashGram(scope, "tri", g, cfg.bits));
-    if (kinds.has("word")) for (const t of new Set(tokens(norm))) add("word", hashGram(scope, "word", t, cfg.bits));
-    if (kinds.has("full")) add("full", hashGram(scope, "full", norm, cfg.bits));
+    const v = opts.keyVersion ?? FIRST_KEY_VERSION;
+    if (kinds.has("tri")) for (const g of trigrams(norm)) add("tri", hashGram(scope, "tri", g, cfg.bits, v));
+    if (kinds.has("word")) for (const t of new Set(tokens(norm))) add("word", hashGram(scope, "word", t, cfg.bits, v));
+    if (kinds.has("full")) add("full", hashGram(scope, "full", norm, cfg.bits, v));
     if (cfg.padTo > 0 && kinds.has("tri")) {
       const tri = rows.filter((r) => r.field === field && r.kind === "tri").length;
       const target = Math.ceil(tri / cfg.padTo) * cfg.padTo;
@@ -236,16 +248,21 @@ export function gramCounts(rows: IndexRow[]): Partial<Record<IndexedField, numbe
 }
 
 /** Hashed grams for a query typed into the bar. */
-export function queryGrams(scope: string, query: string, cfg: IndexConfig = activeIndexConfig()): QueryGrams {
+export function queryGrams(
+  scope: string,
+  query: string,
+  cfg: IndexConfig = activeIndexConfig(),
+  keyVersion = FIRST_KEY_VERSION,
+): QueryGrams {
   const norm = normalize(query);
   const toks = [...new Set(tokens(norm))];
   if (!norm) return { grams: [], triCount: 0, tokenCount: 0 };
   const tris = trigrams(norm, { prefixLast: true });
   const kinds = new Set(cfg.kinds);
   const grams = new Set<string>();
-  if (kinds.has("tri")) for (const g of tris) grams.add(hashGram(scope, "tri", g, cfg.bits));
-  if (kinds.has("word")) for (const t of toks) grams.add(hashGram(scope, "word", t, cfg.bits));
-  if (kinds.has("full")) grams.add(hashGram(scope, "full", norm, cfg.bits));
+  if (kinds.has("tri")) for (const g of tris) grams.add(hashGram(scope, "tri", g, cfg.bits, keyVersion));
+  if (kinds.has("word")) for (const t of toks) grams.add(hashGram(scope, "word", t, cfg.bits, keyVersion));
+  if (kinds.has("full")) grams.add(hashGram(scope, "full", norm, cfg.bits, keyVersion));
   return { grams: [...grams], triCount: tris.length, tokenCount: toks.length };
 }
 

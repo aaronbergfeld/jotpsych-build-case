@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
-import { queryGrams, verifyMatches, type QueryGrams } from "@/lib/blind-index";
+import { verifyMatches, type QueryGrams } from "@/lib/blind-index";
+import { readVersions, rememberKeyVersion, versionedQueryGrams } from "@/lib/index-keys";
 import { decryptPatient, displayName } from "@/lib/patients";
 import { entryFromRow, isVisible, registryQuery, type ClinicianContext, type Plan, type RegistryResultData } from "@/lib/registry";
 import { RANKER, rank, type Candidate, type FieldMatch, type ResultGroup, type ResultKind, type Strength } from "@/lib/ranker";
@@ -127,7 +128,9 @@ export interface SearchDeps {
 
 export async function search(params: SearchParams, deps: SearchDeps = {}): Promise<SearchResponse> {
   const started = performance.now();
-  const q = queryGrams(params.practiceId, params.query);
+  // Hashed under the last key version seen for this practice and the next one; the SQL keeps the
+  // grams of whichever is current (index-keys.ts), so a rotation's flip needs no extra round trip.
+  let q = versionedQueryGrams(params.practiceId, params.query, readVersions(params.practiceId));
   if (!q.grams.length) {
     return { query: params.query, groups: [], top: null, strength: "weak", hiddenByGates: 0, serverMs: 0, dbMs: 0 };
   }
@@ -136,12 +139,18 @@ export async function search(params: SearchParams, deps: SearchDeps = {}): Promi
   const rq = registryQuery(params.query);
 
   const dbStart = performance.now();
-  const statement = searchStatement(params, q, rq, deps.tuning);
-  const [row] = (await (deps.query ?? neonQuery)(statement.text, statement.values)) as unknown as {
-    ctx: CtxRow | null;
-    patients: PatientRow[];
-    registry: RegistryRow[];
-  }[];
+  type Row = { ctx: CtxRow | null; patients: PatientRow[]; registry: RegistryRow[]; key_version: number | null };
+  const run = async () => {
+    const statement = searchStatement(params, q, rq, deps.tuning);
+    return ((await (deps.query ?? neonQuery)(statement.text, statement.values)) as unknown as Row[])[0];
+  };
+  let row = await run();
+  // The hint was stale by more than one rotation (or cold): hash under the real version, once.
+  if (row?.key_version != null && !q.tried.includes(row.key_version)) {
+    q = versionedQueryGrams(params.practiceId, params.query, [row.key_version]);
+    row = await run();
+  }
+  rememberKeyVersion(params.practiceId, row?.key_version);
   const dbMs = performance.now() - dbStart;
   const rows = row?.patients ?? [];
 
@@ -234,26 +243,35 @@ export async function search(params: SearchParams, deps: SearchDeps = {}): Promi
  */
 export function searchStatement(
   params: Pick<SearchParams, "practiceId" | "clinicianId">,
-  q: QueryGrams,
+  q: QueryGrams & { keyVersions?: number[] },
   rq: ReturnType<typeof registryQuery>,
   tuning: SearchTuning = SEARCH_TUNING,
 ): SqlStatement {
   const { probeDfCap, probeMinGrams, preLimit } = tuning;
   const tri = Math.max(1, q.triCount);
   const tok = Math.max(1, q.tokenCount);
+  // Without versions (bench callers), the grams are taken to be the current version's.
+  const versions = q.keyVersions ?? null;
   return stmt`
     with ctx as (
       select c.id, c.practice_id, c.role, c.permissions, c.flags || p.flags as flags, p.plan
       from clinicians c join practices p on p.id = c.practice_id
       where c.id = ${params.clinicianId} and c.practice_id = ${params.practiceId}
     ),
-    q(gram) as (select unnest(${q.grams}::text[])),
+    -- The practice's current index key version (#12): only its rows and df are read, and only the
+    -- query grams hashed under it are used. Mid-rotation the next version's rows sit alongside.
+    kv as (select index_key_version as v from practices where id = ${params.practiceId}),
+    q(gram) as (
+      select x.g from unnest(${q.grams}::text[], ${versions}::int[]) as x(g, v)
+      where x.v is null or x.v = (select v from kv)
+    ),
     -- Stage 1 probes the index with the query's rare grams only: every gram whose posting list
     -- is under the cap, plus the rarest few (so an all-common query like "ma" still probes).
     -- Common grams ("  m", " jo", "son") are skipped here and counted in stage 2.
     qdf as (
       select q.gram, row_number() over (order by coalesce(d.df, 0), q.gram) as rn, coalesce(d.df, 0) as df
       from q left join gram_df d on d.practice_id = ${params.practiceId} and d.gram = q.gram
+        and d.key_version = (select v from kv)
     ),
     probe as (select gram from qdf where df <= ${probeDfCap}::int or rn <= ${probeMinGrams}::int),
     skipped as (select array_agg(gram) as grams from qdf where gram not in (select gram from probe)),
@@ -276,6 +294,7 @@ export function searchStatement(
              bool_or(g.kind = 'full')                     as is_full
       from patient_grams g join probe on probe.gram = g.gram
       where g.practice_id = ${params.practiceId}
+        and g.key_version = (select v from kv)
         and exists (select 1 from ctx)
       group by g.patient_id, g.field
     ),
@@ -305,6 +324,7 @@ export function searchStatement(
                (count(*) filter (where g.kind = 'word'))::int as words
         from patient_grams g
         where g.patient_id = pre.patient_id and g.practice_id = ${params.practiceId}
+          and g.key_version = (select v from kv)
           and array[g.gram] <@ (select grams from skipped)
         group by g.field
       ) x
@@ -366,7 +386,8 @@ export function searchStatement(
     )
     select (select row_to_json(ctx) from ctx) as ctx,
            coalesce((select json_agg(pat) from pat), '[]'::json) as patients,
-           coalesce((select json_agg(reg) from reg), '[]'::json) as registry
+           coalesce((select json_agg(reg) from reg), '[]'::json) as registry,
+           (select v from kv) as key_version
   `;
 }
 

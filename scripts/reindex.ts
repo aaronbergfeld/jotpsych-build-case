@@ -37,12 +37,20 @@ async function main() {
         "select id, enc from patients where practice_id = $1 order by id",
         [practiceId],
       );
-      const grams: { patient: string; field: string; kind: string; gram: string }[] = [];
+      // Hash under the practice's current index key version, and the next one mid-rotation (#12).
+      const { rows: kv } = await c.query<{ cur: number; nxt: number | null }>(
+        "select index_key_version as cur, index_key_next as nxt from practices where id = $1",
+        [practiceId],
+      );
+      const versions = [kv[0].cur, ...(kv[0].nxt ? [kv[0].nxt] : [])];
+      const grams: { patient: string; field: string; kind: string; gram: string; v: number }[] = [];
       const counts: { id: string; counts: string }[] = [];
       for (const r of patients) {
         const p = decryptPatient(r.id, r.enc);
         const rows = indexRows(practiceId, p, cfg);
-        for (const g of rows) grams.push({ patient: r.id, ...g });
+        for (const v of versions) {
+          for (const g of indexRows(practiceId, p, cfg, { keyVersion: v })) grams.push({ patient: r.id, ...g, v });
+        }
         counts.push({ id: r.id, counts: JSON.stringify(cfg.gramCounts ? gramCounts(rows) : {}) });
       }
       const { rows: before } = await c.query<{ n: number }>(
@@ -57,10 +65,10 @@ async function main() {
       try {
         if (!keepOld) await c.query("delete from patient_grams where practice_id = $1", [practiceId]);
         await c.query(
-          `insert into patient_grams (practice_id, patient_id, field, kind, gram)
-           select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::text[])
+          `insert into patient_grams (practice_id, patient_id, field, kind, gram, key_version)
+           select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::int[])
            on conflict do nothing`,
-          [practiceId, grams.map((g) => g.patient), grams.map((g) => g.field), grams.map((g) => g.kind), grams.map((g) => g.gram)],
+          [practiceId, grams.map((g) => g.patient), grams.map((g) => g.field), grams.map((g) => g.kind), grams.map((g) => g.gram), grams.map((g) => g.v)],
         );
         if (!keepOld) {
           await c.query(

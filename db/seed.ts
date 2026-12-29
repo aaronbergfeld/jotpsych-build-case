@@ -82,7 +82,13 @@ async function main() {
     await c.query("delete from recents where kind = 'patient' and clinician_id = any($1)", [CLINICIANS.map((x) => x.id)]);
 
     const indexCfg = activeIndexConfig();
-    const grams: { patient: string; field: string; kind: string; gram: string }[] = [];
+    // Hash under the practice's current index key version, and the next one mid-rotation (#12).
+    const { rows: kv } = await c.query<{ cur: number; nxt: number | null }>(
+      "select index_key_version as cur, index_key_next as nxt from practices where id = $1",
+      [EST],
+    );
+    const versions = [kv[0].cur, ...(kv[0].nxt ? [kv[0].nxt] : [])];
+    const grams: { patient: string; field: string; kind: string; gram: string; v: number }[] = [];
     for (const p of patients) {
       const rows = indexRows(EST, p.identity, indexCfg);
       await c.query("insert into patients (id, practice_id, enc, gram_counts) values ($1, $2, $3, $4)", [
@@ -91,13 +97,15 @@ async function main() {
         encryptJson({ ...p.identity, dob: p.dob }),
         JSON.stringify(indexCfg.gramCounts ? gramCounts(rows) : {}),
       ]);
-      for (const r of rows) grams.push({ patient: p.id, ...r });
+      for (const v of versions) {
+        for (const r of indexRows(EST, p.identity, indexCfg, { keyVersion: v })) grams.push({ patient: p.id, ...r, v });
+      }
     }
     await c.query(
-      `insert into patient_grams (practice_id, patient_id, field, kind, gram)
-       select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::text[])
+      `insert into patient_grams (practice_id, patient_id, field, kind, gram, key_version)
+       select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::int[])
        on conflict do nothing`,
-      [EST, grams.map((g) => g.patient), grams.map((g) => g.field), grams.map((g) => g.kind), grams.map((g) => g.gram)],
+      [EST, grams.map((g) => g.patient), grams.map((g) => g.field), grams.map((g) => g.kind), grams.map((g) => g.gram), grams.map((g) => g.v)],
     );
 
     const appts = appointments();

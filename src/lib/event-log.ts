@@ -28,24 +28,29 @@ async function matchesPatientName(practiceId: string, query: string): Promise<bo
   const norm = normalize(query);
   const qToks = [...new Set(tokens(norm))];
   if (!qToks.length) return false;
-  if (activeIndexConfig().kinds.includes("word")) {
+  // The practice's current index key version (#12). Read first, not guessed: a wrong version
+  // would make every query look name-free and let a name into query_norm.
+  const [kv] = (await sql`select index_key_version as v from practices where id = ${practiceId}`) as { v: number }[];
+  if (!kv) return false;
+  const cfg = activeIndexConfig();
+  if (cfg.kinds.includes("word")) {
     // v1: whole-word and full-value hashes answer it in the index.
-    const grams = qToks.map((t) => hashGram(practiceId, "word", t));
-    grams.push(hashGram(practiceId, "full", norm));
+    const grams = qToks.map((t) => hashGram(practiceId, "word", t, cfg.bits, kv.v));
+    grams.push(hashGram(practiceId, "full", norm, cfg.bits, kv.v));
     const rows = await sql`
       select 1 from patient_grams
-      where practice_id = ${practiceId} and field in ('name', 'preferred') and kind in ('word', 'full')
+      where practice_id = ${practiceId} and key_version = ${kv.v} and field in ('name', 'preferred') and kind in ('word', 'full')
         and gram = any(${grams}::text[])
       limit 1`;
     return rows.length > 0;
   }
   // Trigram-only index (v2): a patient holding a query word holds all of its trigrams, so take
   // the patients sharing the most query trigrams, decrypt them, and compare words in plaintext.
-  const q = queryGrams(practiceId, query);
+  const q = queryGrams(practiceId, query, cfg, kv.v);
   const rows = (await sql`
     select p.id, p.enc from (
       select patient_id, count(*) as n from patient_grams
-      where practice_id = ${practiceId} and field in ('name', 'preferred') and gram = any(${q.grams}::text[])
+      where practice_id = ${practiceId} and key_version = ${kv.v} and field in ('name', 'preferred') and gram = any(${q.grams}::text[])
       group by patient_id order by n desc limit 100
     ) c join patients p on p.id = c.patient_id`) as { id: string; enc: string }[];
   return rows.some((r) => {
