@@ -8,7 +8,7 @@
 import { Pool } from "@neondatabase/serverless";
 import { gramCounts, indexRows, type PatientIdentity } from "../src/lib/blind-index";
 import { encryptJson } from "../src/lib/phi-crypto";
-import { CLINICIANS, PRACTICES } from "../src/lib/demo";
+import { CLINICIANS, DEMO_RECENTS, PRACTICES } from "../src/lib/demo";
 
 const EST = PRACTICES.established.id;
 const TRIAL = PRACTICES.trialer.id;
@@ -170,12 +170,11 @@ async function main() {
     );
 
     // A few recently opened charts for Dr. Rivera.
-    const recent: [string, string][] = [["pt_005", "2 hours"], ["pt_012", "1 day"], ["pt_031", "3 days"], ["pt_020", "9 days"]];
-    for (const [id, ago] of recent) {
+    for (const [clinician, id, ago] of DEMO_RECENTS) {
       await c.query(
         `insert into recents (clinician_id, kind, ref_id, last_opened_at, open_count)
-         values ('cl_rivera', 'patient', $1, now() - $2::interval, 3)`,
-        [id, ago],
+         values ($1, 'patient', $2, now() - $3::interval, 3)`,
+        [clinician, id, ago],
       );
     }
 

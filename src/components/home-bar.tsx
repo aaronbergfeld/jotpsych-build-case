@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearch, type SearchResponse, type SearchResult } from "@/components/use-search";
 import { useBarEvents } from "@/components/use-bar-events";
 
@@ -27,14 +27,32 @@ export interface HomeBarProps {
    * Slice 5 (Ask) hooks in here: strong match opens, weak match goes to Jot.
    */
   onEnter?: (ctx: EnterContext) => boolean | void;
-  /** Shown when the bar is focused and empty (Slice 3: Empty bar). */
+  /** Shown when the bar is focused and empty (Slice 3: Empty bar). Reads keyboard state via useEmptyStateApi. */
   emptyState?: ReactNode;
+  /** Rows the keyboard walks while the bar is empty, in display order (Slice 3). */
+  emptyResults?: SearchResult[];
   placeholder?: string;
 }
 
+/** Lets the empty bar's rows share the bar's highlight and open path. */
+export interface EmptyStateApi {
+  activeIndex: number;
+  setActive: (i: number) => void;
+  open: (r: SearchResult) => void;
+}
+
+const EmptyStateContext = createContext<EmptyStateApi | null>(null);
+
+/** For the emptyState node: the bar's highlighted row and how to open a row. */
+export function useEmptyStateApi(): EmptyStateApi | null {
+  return use(EmptyStateContext);
+}
+
 /** The Home bar: search as you type, grouped results, keyboard only, latency readout. */
-export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, placeholder }: HomeBarProps) {
-  const { query, setQuery, data, loading, clientMs, flat } = useSearch(practiceId, clinicianId);
+export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, emptyResults, placeholder }: HomeBarProps) {
+  const { query, setQuery, data, loading, clientMs, flat: searchFlat } = useSearch(practiceId, clinicianId);
+  // Keyboard rows: search results while typing, the empty bar's rows while empty.
+  const flat = query.trim() ? searchFlat : (emptyResults ?? []);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +126,10 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
             setActive(0);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            setActive(0);
+          }}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
           placeholder={placeholder ?? "Search patients, pages and actions, or ask Jot…"}
@@ -131,7 +152,11 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
           role="listbox"
           className="absolute left-0 right-0 top-full z-10 mt-2 max-h-[28rem] overflow-y-auto rounded-xl border border-zinc-200 bg-white py-2 shadow-lg"
         >
-          {!query.trim() && emptyState}
+          {!query.trim() && (
+            <EmptyStateContext value={{ activeIndex, setActive, open: (r) => openResult(r, "click") }}>
+              {emptyState}
+            </EmptyStateContext>
+          )}
           {query.trim() && data && flat.length === 0 && (
             <p className="px-4 py-3 text-sm text-zinc-500">No matches. Press Enter to ask Jot.</p>
           )}

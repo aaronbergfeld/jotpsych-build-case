@@ -42,6 +42,12 @@ Seeded differences: Dr. Rivera (psychiatrist) sees Prescriptions and the flag-ga
 - Why offline (ADR 0002): aliases become ordinary index rows, so Search stays deterministic, adds zero latency (serverMs median ~25 ms before and after), and costs nothing per keystroke. A person can review the phrases before they go live.
 - Result: 311 proposed, 209 kept. Clinician-phrasing top-1 went from 40% to 60% with no regressions on labels or patients (table below). Good keeps: "copay payments", "era posting" (Billing); "payer list", "managed care" (Payer settings); "add therapist", "add psych np" (Invite team member); "cbc", "lithium labs" (Lab orders); "intake packet" (Send form). Rejected (54 for bringing in another entry's word, 16 exact collisions, 26 over the cap, 3 own duplicates, 2 proposed twice): "questionnaire" on Send form (already Forms library's), "send lab" (proposed for both Lab orders and Order lab), "insurance billing" on Billing (Payer settings' "insurance"), "billing plan" on Plan and subscription (Billing's word), "sync notes" on Connect EHR (Notes' word). The cap also cut some good ones ("no show rate", "audit trail"), because the model's ordering isn't great. A novelty-first cap was tried and measured no better, so it was reverted.
 
+**Adaptive empty bar and A/B variant (Slice 3).** Focusing the empty bar shows sections picked from data, not from the plan. Practice state is derived per request: Established = at least 5 patients and 5 appointments, otherwise Trialer. A paying practice that hasn't imported anyone still needs the ladder; a trial practice that has loaded its caseload doesn't. **Suggest** shows Today (the clinician's visits today, in visit order), Recent (opened patients/pages/actions, newest first, minus anyone already under Today), and **Try next**: actions this clinician has never run, walked in fixed **Setup ladder** order (create patient → record session → send form → schedule → upload prior notes → template → invite team → connect EHR), filtered by the same `isVisible` gate check so gated actions never appear. A Trialer sees Try next first (3 items); an Established practice sees Today, Recent, then a shorter Try next (2). Rungs the practice's data already satisfies are skipped ("Create patient" for a practice with 40 patients is noise). **Blank** shows only a prompt and skips the database. The variant is the one flag in `src/lib/variant.ts`, so the event log's variant tag always matches what was shown. Loader: one SQL statement returns gate context, practice counts, today's schedule, recents, action history and the registry's actions (~20 ms server, dominated by the Neon hop); decryption, gating and `emptyBarSections()` (pure, unit-tested) run in process. Opening an action's flow (the `/p/[key]` stub, after its gate check) upserts `clinician_action_history`, so it drops off Try next. Re-opening within 10 s doesn't count again. "Reset demo history" clears only the current clinician's history and recents (the database is shared with prod) and restores the seeded recents.
+
+- `src/lib/empty-bar.ts`: `classifyPractice`, `SETUP_LADDER`, `emptyBarSections`, `tryNext`; `src/lib/empty-bar-data.ts`: `loadEmptyBar`
+- `src/lib/action-history.ts`: `recordActionRun`, `resetDemoHistory`
+- `GET /api/empty-bar?practice=&clinician=&variant=`, `POST /api/actions/run {practice, clinician, key}`, `POST /api/demo/reset {practice, clinician}`
+
 ## Hard parts & how I handled them
 - Grounding / hallucination:
 - Latency:
@@ -63,6 +69,9 @@ The remaining phrasing misses are mostly multi-word queries where the best alias
 ## Open questions & how I'd find out
 | Unknown | How I'd resolve it |
 |---|---|
+| Does Suggest beat Blank on trialer activation? | The A/B: compare 7-day ladder completion and `result_selected` from the empty bar, by variant, Trialers only |
+| Is "opened the flow" the right definition of "ran an action"? | Prototype records on open; prod should record on flow completion (note saved, form sent). Compare drop-off between open and complete |
+| Are the Established thresholds (5 patients, 5 appointments) right? | Plot practice counts against Search vs empty-bar usage; also count notes, which this slice doesn't model |
 
 ## Path to production
 _Week 1 vs month 3._

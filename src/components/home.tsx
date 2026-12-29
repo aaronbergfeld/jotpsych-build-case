@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { HomeBar } from "@/components/home-bar";
 import type { SearchResult } from "@/components/use-search";
 import { CLINICIANS, PRACTICES, type DemoClinician } from "@/lib/demo";
+import { EmptyBarControls, EmptyBarPanel } from "@/components/empty-bar";
+import { useEmptyBar } from "@/components/use-empty-bar";
+import { useVariant } from "@/components/use-variant";
 
 /** Thin recreation of Home: demo identity switch, the Home bar, and what was opened. */
 export function Home() {
@@ -13,6 +16,8 @@ export function Home() {
   const [opened, setOpened] = useState<SearchResult | null>(null);
   const router = useRouter();
   const practice = Object.values(PRACTICES).find((p) => p.id === clinician.practiceId)!;
+  const [variant, setVariant] = useVariant();
+  const emptyBar = useEmptyBar(practice.id, clinician.id, variant);
 
   function onOpen(r: SearchResult) {
     setOpened(r);
@@ -34,7 +39,9 @@ export function Home() {
         <Link href="/events" className="text-sm text-zinc-400 underline-offset-2 hover:text-indigo-700 hover:underline">
           Events
         </Link>
-        <div className="ml-auto flex items-center gap-2 text-sm">
+        <div className="ml-auto" />
+        <EmptyBarControls variant={variant} onVariant={setVariant} onReset={emptyBar.reset} />
+        <div className="flex items-center gap-2 text-sm">
           <label htmlFor="who" className="text-zinc-500">
             Signed in as
           </label>
@@ -67,7 +74,13 @@ export function Home() {
             {practice.name} · {practice.state}
           </p>
         </div>
-        <HomeBar practiceId={practice.id} clinicianId={clinician.id} onOpen={onOpen} />
+        <HomeBar
+          practiceId={practice.id}
+          clinicianId={clinician.id}
+          onOpen={onOpen}
+          emptyResults={emptyBar.results}
+          emptyState={<EmptyBarPanel data={emptyBar.data} results={emptyBar.results} />}
+        />
         {opened && (
           <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm">
             <p className="text-xs uppercase tracking-wide text-zinc-400">Opened {opened.kind}</p>

@@ -15,3 +15,11 @@ export const CLINICIANS = [
 export type DemoClinician = (typeof CLINICIANS)[number];
 
 export const DEFAULT_CLINICIAN: DemoClinician = CLINICIANS[0];
+
+/** Seeded "recently opened" charts (db/seed.ts); the demo reset restores them. [clinician, patient, how long ago]. */
+export const DEMO_RECENTS: readonly [clinicianId: string, patientId: string, ago: string][] = [
+  ["cl_rivera", "pt_005", "2 hours"],
+  ["cl_rivera", "pt_012", "1 day"],
+  ["cl_rivera", "pt_031", "3 days"],
+  ["cl_rivera", "pt_020", "9 days"],
+];
