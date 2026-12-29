@@ -66,10 +66,11 @@ Why this is the right first version:
 - **Actions are in V1.** The deck's V1 finds pages and patients (deck p105). The meeting scoped V1 as patients, actions and surface areas (meeting ~25:23). I followed the meeting, because Try next and Ask both need actions in the index, and actions are what show a Trialer the product is more than a scribe.
 - **Hand off, don't fill a side panel.** The deck's action track has Jot fill a form in a side panel, with a confirm step and an audit record (deck p94, p105). I stop one step earlier: an action card that opens the existing flow pre-filled. The reasons are the extra-large sizing and the irreversible outbound actions (see Cuts). The card already carries per-value sources, so the deck's version can be built on top later.
 - **The empty bar depends on practice state, not one default.** The deck's default puts the bar over today's cards (deck p99), which assumes a busy practice. A Trialer has no cards, so they get Try next first. An established practice still gets Today first.
-- **Stricter privacy than the PRD asked.**
-  - The PRD allowed sending candidate IDs or labels to the model. Ask sends **no** patient names, IDs, MRNs or dates of birth, only opaque refs (`p1`, `p2`) with the match quality. A test checks this.
-  - The event log never stores raw query text.
-  - The blind index dropped its whole-word and whole-name hashes after the leak simulation.
+- **The model never reads the chart.** The deck's action track has the model fill fields from the request and the chart (deck p105).
+  - Here the model sees only the typed text, plus opaque refs (`p1`, `p2`) with match quality: no patient names, IDs, MRNs, dates of birth or chart data. A test checks this.
+  - Values from the record, such as the visit type, are filled in code after the model answers.
+  - Why: less PHI leaves JotPsych on each call, and the model can't choose a patient it wasn't offered. Choosing among refs is all the routing needs.
+  - The same rule applies elsewhere: the event log never stores raw query text, and the blind index dropped its whole-word and whole-name hashes after the leak simulation.
 
 ## How it works
 ```
