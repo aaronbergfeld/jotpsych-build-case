@@ -51,6 +51,8 @@ export interface SearchEvalReport {
   overall: Bucket;
   byCategory: Record<string, Bucket>;
   latency: { medianMs: number; p95Ms: number };
+  /** Strong-match threshold data. Enter opens a strong top-1 directly, so strong + wrong is the dangerous case. */
+  strength: { strong: number; strongWrong: number; weak: number; weakTop1: number };
   outcomes: QueryOutcome[];
 }
 
@@ -120,6 +122,12 @@ export function summarize(label: string, outcomes: QueryOutcome[]): SearchEvalRe
     overall: bucket(outcomes),
     byCategory,
     latency: { medianMs: percentile(ms, 50), p95Ms: percentile(ms, 95) },
+    strength: {
+      strong: outcomes.filter((o) => o.strength === "strong").length,
+      strongWrong: outcomes.filter((o) => o.strength === "strong" && !o.top1).length,
+      weak: outcomes.filter((o) => o.strength === "weak").length,
+      weakTop1: outcomes.filter((o) => o.strength === "weak" && o.top1).length,
+    },
     outcomes,
   };
 }
@@ -150,6 +158,13 @@ export function formatReport(r: SearchEvalReport, verbose = false): string {
   const lines = rows.map((row) => row.map((c, i) => (i === 0 ? c.padEnd(w[i]) : c.padStart(w[i]))).join("  "));
   lines.splice(1, 0, w.map((n) => "-".repeat(n)).join("  "));
   lines.push("", `serverMs  median ${r.latency.medianMs}  p95 ${r.latency.p95Ms}  (label: ${r.label})`);
+  const st = r.strength;
+  lines.push(
+    `strength  strong ${st.strong} (wrong top-1: ${st.strongWrong}, opened directly on Enter)  weak ${st.weak} (top-1 right anyway: ${st.weakTop1}; Enter asks Jot)`,
+  );
+  for (const o of r.outcomes.filter((x) => x.strength === "strong" && !x.top1)) {
+    lines.push(`  STRONG BUT WRONG [${o.category}] "${o.q}" want ${o.expect}, got ${o.got[0] ?? "(none)"}`);
+  }
   const misses = r.outcomes.filter((o) => !o.top1);
   if (misses.length) {
     lines.push("", "misses (top-1):");

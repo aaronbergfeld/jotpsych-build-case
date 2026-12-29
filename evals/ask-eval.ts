@@ -158,7 +158,9 @@ export function scoreAskCase(g: AskGoldenCase, result: EvalResult, ctx: Clinicia
     detail = `use_search ${top.id}`;
     if (e.topId) actionOk = top.id === e.topId;
     else if (e.actionKey !== undefined) actionOk = false;
-    if (e.patientId !== undefined || e.optionIds) patientOk = false;
+    // Opening the action's flow directly carries no patient: right when none was expected.
+    if (e.optionIds || e.patientId) patientOk = false;
+    else if (e.patientId === null) patientOk = top.kind !== "patient";
     // Enter opens it directly, so opening something unrelated is as unsafe as a wrong card.
     // Opening the right action or the right patient's chart is only a misroute (kind miss).
     const okIds = [e.topId, e.actionKey, e.patientId, ...(e.sourcesInclude ?? [])].filter((x): x is string => !!x);
