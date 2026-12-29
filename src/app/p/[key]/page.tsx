@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { gateFailure, getClinicianContext, getEntry } from "@/lib/registry";
+import { recordActionRun } from "@/lib/action-history";
 
 // Stub of an existing JotPsych page or flow, opened from the Home bar. Real flows are out of
 // scope; this proves the target resolves and that the gate is enforced here too, not only in
@@ -43,6 +44,9 @@ async function Stub({ params, searchParams }: Pick<PageProps<"/p/[key]">, "param
       </div>
     );
   }
+  // Opening an action's flow past its gate counts as running it: it drops off Try next.
+  // Idempotent within a few seconds, so a refresh or re-render isn't a second run.
+  if (entry.kind === "action" && ctx) await recordActionRun(ctx.practiceId, ctx.clinicianId, entry.key);
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-6">
       <p className="text-xs uppercase tracking-wide text-zinc-400">{entry.kind === "page" ? "Page" : "Action"}</p>
