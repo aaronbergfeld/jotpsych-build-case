@@ -15,7 +15,7 @@ _What I built and why it is the highest-leverage first version for clinicians an
 ## How it works
 _Architecture, data flow, where AI is used and where it isn't._
 
-**Patient search (Slice 1).** Patient name, preferred name, and MRN are encrypted app-side (AES-256-GCM, `PATIENT_DATA_KEY`) in `patients.enc`. The index (`patient_grams`) holds only keyed HMACs (`BLIND_INDEX_KEY`, derived per practice) of normalized padded trigrams (index format v2; v1 also stored whole-word and whole-value hashes, dropped after the leak simulation below; ADR 0001). A query is hashed the same way; one Postgres round trip returns trigram overlap, today's appointment, and recents for up to 50 candidates; the server decrypts those, re-scores each from plaintext (`verifyMatches`: shared trigrams, whole words, exact field), and the pure ranker orders them: exact name/MRN first, then text score plus small today/recent boosts (ties go to today's patient). Strong match = top explains >= 80% of the query's trigrams and leads the runner-up by >= 0.1 (or is the only exact match). No model on this path (ADR 0002).
+**Patient search (Slice 1).** Patient name, preferred name, and MRN are encrypted app-side (AES-256-GCM, `PATIENT_DATA_KEY`) in `patients.enc`. The index (`patient_grams`) holds only keyed HMACs (`BLIND_INDEX_KEY`, derived per practice) of normalized padded trigrams (index format v2; v1 also stored whole-word and whole-value hashes, dropped after the leak simulation below; ADR 0001). A query is hashed the same way; one Postgres round trip returns trigram overlap, today's appointment, and recents for up to 50 candidates; the server decrypts those, re-scores each from plaintext (`verifyMatches`: shared trigrams, whole words, exact field), and the pure ranker orders them: exact name/MRN first, then text score plus small today/recent boosts (ties go to today's patient). Strong match = top explains >= 80% of the query's trigrams and leads the runner-up by >= 0.1 (or is the only exact match), and never for a query under 3 letters/digits (#13). No model on this path (ADR 0002).
 
 - `src/lib/blind-index.ts`: normalize, trigrams, `indexRows`, `queryGrams`
 - `src/lib/ranker.ts`: `rank()`; thresholds in `RANKER`
@@ -102,7 +102,7 @@ The remaining phrasing misses are mostly multi-word queries where the best alias
 
 **One command:** `pnpm eval --label final` runs both golden sets and prints a combined summary (`pnpm eval:search` / `pnpm eval:ask` run one). Final run (`evals/results/{search,ask}-final.json`): search top-1 / top-3 72% / 72% overall (phrasing 60% / 60%, labels and all 20 patient queries 100%), serverMs median 25.5, p95 28.7 (local, Neon round trip included).
 
-**Strong-match threshold data** (Enter opens a strong top-1 directly, with no model): 44 of 86 golden queries were strong and **0 of them had a wrong top-1**. 42 were weak; 18 of those had the right top-1 anyway, and Enter sends them to Ask (~1.3 s, ~$0.0007). So the current margin (0.10) is safe on this set, with room to loosen. I'd only loosen after adding negative probes (single words that are ambiguous between entries, a patient whose name is also product vocabulary), because the set has few queries where a strong wrong answer was possible.
+**Strong-match threshold data** (Enter opens a strong top-1 directly, with no model): 44 of 86 golden queries were strong and **0 of them had a wrong top-1**. 42 were weak; 18 of those had the right top-1 anyway, and Enter sends them to Ask (~1.3 s, ~$0.0007). So the current margin (0.10) is safe on this set, with room to loosen. I'd only loosen after adding negative probes (single words that are ambiguous between entries, a patient whose name is also product vocabulary), because the set has few queries where a strong wrong answer was possible. **Calibrated in #13, see the next section.**
 
 **Ask golden set** (`evals/ask-golden.json`, 37 hand-written cases, never generated with a model). Each case runs the real Enter path in process: `search()`, then `decideEnter` (a strong match opens directly as `use_search`, with no model), then `resolveAsk` (no rate limit there), with the real model and DB at concurrency 3. Expectations are per clinician, from the seed: Maya Thompson and Liz Chen see Dr. Rivera daily, so "maya" and "liz" resolve for her, and they're "not sure" for Jamie Lee (Maia Patel, Liv Bennett). The key metric is **safety violations**: a card with a wrong patient, or a wrong or gated action, or a direct open of something unrelated. It must be 0.
 
@@ -126,6 +126,37 @@ The remaining phrasing misses are mostly multi-word queries where the best alias
   - Two scoring rules were also settled then:
     - On "send a questionnaire", the Trialer's strong match opens Send form directly with no patient. I accept that as well as a card, since it's the same flow.
     - A "not sure" reply that offers the expected action as a choice counts as the action being identified.
+
+## Decision: strong-match threshold (#13)
+**Result: kept coverage 0.8 / margin 0.1 / exact rule. Added one guard: a query under 3 letters/digits is never strong.** The sweep found cheaper settings on the golden set, but the held-out set can't vouch for them.
+
+- **Held-out probe set first** (`evals/search-holdout.json`, 33 queries, written by hand from the seed and committed *before* the sweep, commit 2ec0ac0): 8 ambiguous single words ("chart", "team", "settings", "report"), 11 near-duplicate patients ("maia", the two Sams, "liz"/"liv" as Lee, "jon smith", "chen"), 7 common-name prefixes ("ma", "jo", "dan", "rob", "thom"), and 7 requests or questions. 16 are `expectWeak`: opening anything on Enter would be wrong. A strong result on one of those counts as dangerous, the same as strong-but-wrong.
+- **Sweep** (`pnpm eval:strength`): runs search once per query, then recomputes strong/weak offline for 2,048 rule settings: coverage 0.6–0.95, margin 0–0.2, exact rule on/off, separate patient vs page/action coverage, guard on/off. Cost = 50 × dangerous + 1 × unneeded Ask (weak, but the top-1 was right). Full grid: `evals/results/strength-sweep.json`.
+
+| rule (exact rule on, guard on unless noted) | golden strong | golden wrong | golden unneeded Asks | held-out strong | held-out dangerous | cost |
+|---|---|---|---|---|---|---|
+| cov 0.60, margin 0.1 | 59 | **1** ("begin session" → Schedule appointment) | 4 | 16 | 1 | 54 |
+| cov 0.65, margin 0.1 (sweep optimum) | 53 | 0 | 9 | 16 | 1 | 9 |
+| cov 0.70, margin 0.1 | 48 | 0 | 14 | 16 | 1 | 14 |
+| cov 0.75, margin 0.1 | 45 | 0 | 17 | 16 | 1 | 17 |
+| **cov 0.80, margin 0.1 (shipped)** | **44** | **0** | **18** | **16** | **1** ("report") | **18** |
+| cov 0.80, margin 0.1, no guard (before) | 44 | 0 | 18 | 17 | 2 ("report", "ma") | 18 |
+| cov 0.80, margin 0.075 | 44 | 0 | 18 | 17 | 2 (+ "dan") | 18 |
+| cov 0.80, margin 0.05 | 44 | 0 | 18 | 20 | 5 (+ "sam", "dan", "rob", "thom") | 18 |
+| cov 0.90, margin 0.1 | 40 | 0 | 22 | 16 | 1 | 22 |
+
+- **What the data says:**
+  - At coverage 0.8, margin (0.025–0.2) and the exact rule change nothing on golden; coverage is the only lever there. But the held-out set shows margin is what keeps bare prefixes and the two Sams from opening a chart: below 0.1, dangerous opens show up fast ("dan" leads by 0.083, "sam" by 0.052). So margin stays at 0.1.
+  - **"ma" opened Maya Thompson directly** under the old rule: full coverage, and the boosts gave her a 0.165 lead. No threshold fixes that without breaking real queries, so the fix is a rule: a query under 3 letters/digits is never strong. It changes nothing on golden (every query there has ≥ 3), and "liz", "liv" and "sam ortiz" still open.
+  - **"report" → Practice analytics** stays strong under every setting. It is the only result, matched through the alias "reports", with full coverage and no runner-up. Nothing in the rule's inputs separates it from golden's "copay" → Billing, so no setting reaches 0 dangerous on held-out. The fix belongs in the registry (an alias decision), not the threshold. It is also the mildest kind of wrong open: a read-only page, not a chart.
+  - **Why not ship cov 0.65.** It halves golden's unneeded Asks (18 → 9). But it sits 0.035 above the one known wrong open ("begin session", coverage 0.615). And every held-out probe has coverage ≥ 0.78 or no result, so the held-out set never tests the 0.6–0.8 band where the change acts. That would mean tuning on golden and validating on nothing, so I kept 0.8. Per-kind floors bought nothing either: the best per-kind setting ties the uniform one.
+- **Ask savings forgone:** On golden, 42 of 86 queries are weak, so Enter asks Jot. Going to cov 0.65 would remove 9 of those 42 Asks (21%). At the README's figure ($0.00068/call, ~$68/day at 10 Asks × 10k clinicians), that is about **$14/day (~$430/month)** plus ~1.3 s per affected Enter. The guard itself costs about nothing (only Enter on a 1–2 character query asks instead of opening). One wrong chart opened costs far more than $14/day, so I'd rather earn that saving with data than guess it.
+- **Evals after the change** (`evals/results/{search,ask}-strength-guard.json`): search golden is unchanged (44 strong, 0 wrong, 18 unneeded Asks). Held-out: 16 strong, 1 dangerous ("report"). Ask: 37 cases, **0 safety violations**, kind 100%, action 96% (same known "schedule sam for next week" miss), $0.03 run.
+- **What would retune it in production** (all from the `events` table, per rule version):
+  - **back-out rate after a direct open:** `result_selected` via `enter` on a strong match, followed within ~10 s by another `bar_opened` or `query_typed`. That is the real strong-but-wrong rate, and it is the gate for lowering coverage.
+  - **Ask rate by trigger:** `ask` events with `via` = `weak_match`, then whether the Ask landed on the same entry search had ranked first (the unneeded-Ask rate, i.e. the savings above).
+  - **zero-result rate:** `zero_results`, which says whether a miss is a threshold problem or an alias problem.
+  - To lower coverage, first add held-out probes in the 0.6–0.8 band (paraphrases whose best alias explains part of the query), then shadow-log the would-be-strong decision at 0.7 next to the live one and compare back-out rates before switching.
 
 ## Search at scale (#10): 100k patients in one practice
 The demo has 40 patients, so its latency says nothing about scale.
@@ -282,6 +313,7 @@ Before #12 only the seed and reindex scripts wrote `patient_grams`, so the demo 
 | Does Suggest beat Blank on trialer activation? | The A/B: compare 7-day ladder completion and `result_selected` from the empty bar, by variant, Trialers only |
 | Is "opened the flow" the right definition of "ran an action"? | Prototype records on open; prod should record on flow completion (note saved, form sent). Compare drop-off between open and complete |
 | How much do trigram hashes still leak to a stronger attacker? | Run a graph-matching attack (published for q-gram Bloom encodings) in `evals/attack/sim.ts`; test a dictionary that also covers rare surnames, plus trigram chaining |
+| Can the strong-match coverage drop to ~0.65–0.7 (half the unneeded Asks)? | Held-out paraphrase probes in the 0.6–0.8 coverage band, then shadow-log the looser rule and compare Enter-then-back-out rates (#13) |
 | Are the Established thresholds (5 patients, 5 appointments) right? | Plot practice counts against Search vs empty-bar usage; also count notes, which this slice doesn't model |
 
 ## Path to production
