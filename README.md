@@ -48,6 +48,40 @@ Seeded differences: Dr. Rivera (psychiatrist) sees Prescriptions and the flag-ga
 - `src/lib/action-history.ts`: `recordActionRun`, `resetDemoHistory`
 - `GET /api/empty-bar?practice=&clinician=&variant=`, `POST /api/actions/run {practice, clinician, key}`, `POST /api/demo/reset {practice, clinician}`
 
+**Ask: Jot action card or answer (Slice 5).** Enter on a strong match (or on a row the clinician moved to) opens it and never calls the model; this is enforced client-side by `decideEnter`. `/api/ask` also skips the model, returning `use_search`, when its own Search says strong and the text doesn't read as a request or question (Enter pressed before Search answered). Otherwise `resolveAsk` does this:
+1. It takes the spans that might be a name (request words, product vocabulary, dates and numbers removed: "send maya a depression questionnaire" -> `maya`) and searches each one through the blind index, server-side.
+2. It makes **one** schema-validated call (`generateText` + `Output.object`, strict JSON schema, `reasoningEffort: none`).
+3. It post-validates the output deterministically.
+
+**What the model sees:** the typed text; today's date; the clinician's visible actions, each with the slots it accepts and their allowed values; visible pages; the labels of pages and actions hidden by gates, so it can say "Payer settings isn't included for your role" instead of inventing a path; and, per name span, opaque refs (`p1`, `p2`) with only "exact name match / similar spelling / weak partial" and "appointment with you today". **No patient names, IDs, MRN, DOB or notes.** The ref-to-ID map never leaves the server. A test asserts that the prompt contains none of these.
+
+**Validation (any failure becomes "not sure", with clickable options):**
+- The action must exist and pass `isVisible`. The model is told never to substitute another action. In the first version, an admin asking to send a form got a Schedule appointment card, and this rule fixed it.
+- The patient ref must be one we sent. The patient must exist in the practice (`loadPatients`), and the deterministic `resolveSpan` must pick the same patient the model did.
+- Enum slots must be a listed value. Dates must be ISO and within the next year. Free-text slots (new patient name, medication) must be typed verbatim.
+- Every `typed` value's quote must appear in the text, and every `inferred` value needs a reason.
+- Low confidence never becomes a card.
+
+Unset slots are filled from the patient's record (visit type of their last visit with this clinician), then from defaults. Anything still unset says "you'll choose in the flow".
+
+**Patient rule (maya vs maia):** a patient is picked only when the name typed matches exactly one patient's name word and either no patient has a similar-sounding name, or the exact match has an appointment with this clinician today. When two patients go by the same name ("Sam"), Jot always asks, even if one is on today's schedule. So "send maya a depression questionnaire" goes to Maya Thompson for Dr. Rivera, who sees her today. For Jamie Lee it's "not sure: Maya Thompson / Maia Patel". "send maia ..." also asks, because the similar name is the one on today's schedule. When only the patient was ambiguous, the not-sure reply carries the validated card. Picking a patient completes it with no second model call.
+
+The card's "Open in [flow]" goes to `/p/[key]?patient=&prefill=`, and the stub re-checks everything there (the patient is in the practice, the slot belongs to the action, the enum value is allowed). Nothing is sent.
+
+**Latency and cost:**
+- Measured on gpt-5.4-mini: model time 1.0–2.2 s with `none` effort (2.5–5.8 s with `low`, for the same answers). About 1,550–1,650 input tokens, of which about 1,400 are a cached prefix after the first call, and 60–130 output tokens.
+- Cost per Ask: about $0.0015 uncached and $0.0005–0.0008 cached, at assumed list prices of $0.75 / $4.50 per 1M tokens, with cached input at 10% (`PRICES` in `ask-rules.ts`; override with `OPENAI_PRICE_IN` / `OPENAI_PRICE_OUT`).
+- At 10 Asks per clinician per day × 10k clinicians: about $70/day. Asks scale with Enter presses on weak matches, never with keystrokes.
+
+- `src/lib/ask-rules.ts`: pure rules and types (`decideEnter`, `looksLikeRequestOrQuestion`, `extractNameSpans`, `resolveSpan`, `ACTION_SLOTS`, `validateOutput`, `costUsd`)
+- `src/lib/jot.ts`: `resolveAsk(input, deps?)` (dependencies are injectable, so tests mock the model and the DB), `buildPrompt`, `OUTPUT_SCHEMA`
+- `POST /api/ask {text, practice, clinician}` -> `{result, meta}`: zod, 12 per minute per IP, logs timings and tokens only
+- `src/components/use-ask.ts`, `src/components/ask-panel.tsx`: Enter routing, card, answer and not-sure UI with model ms, tokens and cost
+- Known limits:
+  - A name that is also product vocabulary is only found together with a surname.
+  - The span stoplist is hand-made.
+  - Answers are grounded only in registry labels and descriptions, not in help articles.
+
 ## Hard parts & how I handled them
 - Grounding / hallucination:
 - Latency:

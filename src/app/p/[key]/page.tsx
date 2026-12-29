@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { gateFailure, getClinicianContext, getEntry } from "@/lib/registry";
 import { recordActionRun } from "@/lib/action-history";
+import { PrefillPanel } from "./prefill";
 
 // Stub of an existing JotPsych page or flow, opened from the Home bar. Real flows are out of
 // scope; this proves the target resolves and that the gate is enforced here too, not only in
@@ -52,6 +53,7 @@ async function Stub({ params, searchParams }: Pick<PageProps<"/p/[key]">, "param
       <p className="text-xs uppercase tracking-wide text-zinc-400">{entry.kind === "page" ? "Page" : "Action"}</p>
       <h1 className="text-2xl font-semibold">{entry.label}</h1>
       {entry.description && <p className="text-zinc-500">{entry.description}</p>}
+      <PrefillPanel actionKey={entry.key} practiceId={practice} patientId={typeof sp.patient === "string" ? sp.patient : null} prefill={typeof sp.prefill === "string" ? sp.prefill : null} />
       <p className="mt-4 rounded-md bg-zinc-50 p-3 text-sm text-zinc-500">
         Stub of the existing {entry.kind === "page" ? "page" : "flow"}. The Home bar&apos;s job ends here: it found this,
         checked the gate, and opened it.

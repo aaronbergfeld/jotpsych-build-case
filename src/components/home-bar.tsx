@@ -95,7 +95,10 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
       if (flat.length) setActive((activeIndex - 1 + flat.length) % flat.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (onEnter?.({ query, response: data, selected })) return;
+      if (onEnter?.({ query, response: data, selected })) {
+        setOpen(false); // handled (e.g. Ask): close the list so the reply below is visible
+        return;
+      }
       if (selected) openResult(selected, "enter");
     } else if (e.key === "Escape") {
       e.preventDefault();
