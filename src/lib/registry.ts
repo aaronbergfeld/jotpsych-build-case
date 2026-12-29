@@ -198,8 +198,8 @@ export async function listVisibleEntries(
     sql`
       select key, kind, label, description, href, aliases, gate_permission, gate_plan, gate_flag
       from registry_entries where ${kind ?? null}::text is null or kind = ${kind ?? null}
-      order by kind, label` as Promise<EntryRow[]>,
+      order by kind, label`,
   ]);
   if (!ctx) return [];
-  return rows.map(entryFromRow).filter((e) => isVisible(e, ctx));
+  return (rows as EntryRow[]).map(entryFromRow).filter((e) => isVisible(e, ctx));
 }

@@ -70,6 +70,12 @@ export interface RankOutput<T = unknown> {
 export const RANKER = {
   /** Candidates explaining less of the query than this are dropped as noise. */
   MIN_COVERAGE: 0.34,
+  /**
+   * Stricter floor per kind. Pages and actions are a small fixed vocabulary full of short
+   * common words, so sharing only a word's first letters ("  i", " in") is noise there; a
+   * miss falls through to Ask anyway. Patients keep the looser floor for typo tolerance.
+   */
+  MIN_COVERAGE_BY_KIND: { page: 0.6, action: 0.6 } as Partial<Record<ResultKind, number>>,
   COVERAGE_WEIGHT: 0.7,
   PRECISION_WEIGHT: 0.3,
   /** Bonus scaled by the share of query tokens that equal whole words. */
@@ -107,7 +113,8 @@ function scoreCandidate<T>(c: Candidate<T>, input: RankInput<T>, now: Date): Ran
     return f.text > acc.text ? f : acc;
   }, null) ?? { field: null, full: false, coverage: 0, text: 0 };
 
-  if (!exact && best.coverage < RANKER.MIN_COVERAGE) return null;
+  const floor = RANKER.MIN_COVERAGE_BY_KIND[c.kind] ?? RANKER.MIN_COVERAGE;
+  if (!exact && best.coverage < floor) return null;
   if (exact) reasons.push(`exact ${best.field}`);
   else reasons.push(`${Math.round(best.coverage * 100)}% of query in ${best.field}`);
 
