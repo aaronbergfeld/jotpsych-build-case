@@ -143,3 +143,30 @@ describe("strength threshold", () => {
     expect(rank({ queryTriCount: 3, queryTokenCount: 1, now, candidates: [] }).strength).toBe("weak");
   });
 });
+
+describe("per-kind coverage floor", () => {
+  it("drops a page sharing only a word's first letters, but keeps a patient at the same coverage", () => {
+    const m = [{ field: "alias", shared: 2, total: 8, words: 0 }];
+    const out = rank({
+      queryTriCount: 5,
+      queryTokenCount: 1,
+      now,
+      candidates: [
+        { kind: "page", id: "noise-page", label: "Noise", matches: m },
+        { kind: "patient", id: "fuzzy-patient", label: "Fuzzy", matches: [{ ...m[0], field: "name" }] },
+      ],
+    });
+    expect(out.groups.map((g) => g.kind)).toEqual(["patient"]);
+  });
+
+  it("keeps an exact alias match regardless of the floor", () => {
+    const out = rank({
+      queryTriCount: 4,
+      queryTokenCount: 1,
+      now,
+      candidates: [{ kind: "page", id: "payer_settings", label: "Payer settings", matches: [{ field: "alias", shared: 4, total: 10, words: 1, full: true }] }],
+    });
+    expect(out.top?.id).toBe("payer_settings");
+    expect(out.strength).toBe("strong");
+  });
+});
