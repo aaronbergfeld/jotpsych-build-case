@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearch, type SearchResponse, type SearchResult } from "@/components/use-search";
+import { useBarEvents } from "@/components/use-bar-events";
 
 const GROUP_LABEL: Record<SearchResult["kind"], string> = {
   patient: "Patients",
@@ -37,6 +38,11 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const events = useBarEvents(practiceId, clinicianId);
+
+  // Event log (Slice 4): settled queries, opens and closes. No labels are logged.
+  useEffect(() => events.observe(query, data), [events, query, data]);
+  useEffect(() => (open ? events.opened() : events.closed()), [events, open]);
 
   // ⌘K / Ctrl+K focuses the bar from anywhere.
   useEffect(() => {
@@ -54,7 +60,8 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
   const activeIndex = Math.min(active, Math.max(0, flat.length - 1));
   const selected = flat[activeIndex] ?? null;
 
-  function openResult(r: SearchResult) {
+  function openResult(r: SearchResult, via: "click" | "enter") {
+    events.selected(r, flat.indexOf(r), via);
     onOpen(r);
     setOpen(false);
     inputRef.current?.blur();
@@ -71,7 +78,7 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (onEnter?.({ query, response: data, selected })) return;
-      if (selected) openResult(selected);
+      if (selected) openResult(selected, "enter");
     } else if (e.key === "Escape") {
       e.preventDefault();
       if (query) {
@@ -147,7 +154,7 @@ export function HomeBar({ practiceId, clinicianId, onOpen, onEnter, emptyState, 
                       onMouseEnter={() => setActive(i)}
                       onMouseDown={(e) => {
                         e.preventDefault();
-                        openResult(r);
+                        openResult(r, "click");
                       }}
                       className={`flex cursor-pointer items-center gap-3 px-4 py-2 ${isActive ? "bg-indigo-50" : ""}`}
                     >
