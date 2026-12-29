@@ -6,6 +6,7 @@
 //   pnpm aliases:generate --dry-run          propose + filter, print diff, write review file only
 //   pnpm aliases:generate                    propose + filter + write to the DB
 //   pnpm aliases:generate --apply [file]     write a reviewed file to the DB (no model call)
+//   pnpm aliases:generate --refilter         re-run the filter on the review file's raw proposals
 //   --only key1,key2                         limit to some entries
 //
 // Re-running is safe: each entry's previous generated set is replaced; hand-written aliases
@@ -187,6 +188,18 @@ async function main() {
     }
 
     const targets = all.filter((e) => !only || only.includes(e.key));
+    const refilter = process.argv.includes("--refilter");
+    if (refilter) {
+      // Re-run the filter on the raw proposals saved in the review file (no model call).
+      const prev = JSON.parse(readFileSync(REVIEW_FILE, "utf8")) as ReviewFile;
+      const raw = new Map(Object.entries(prev.raw).filter(([k]) => targets.some((e) => e.key === k)));
+      const { accepted, rejected } = filterProposals(all, raw);
+      const acceptedObj = Object.fromEntries(targets.map((e) => [e.key, accepted.get(e.key) ?? []]));
+      printDiff(targets, acceptedObj, rejected);
+      writeFileSync(REVIEW_FILE, JSON.stringify({ ...prev, at: new Date().toISOString(), accepted: acceptedObj, rejected }, null, 2) + "\n");
+      console.log(`\nrefiltered ${REVIEW_FILE}; nothing written to the DB. Apply with: pnpm aliases:generate --apply`);
+      return;
+    }
     console.log(`proposing aliases for ${targets.length} entries with ${MODEL_ID} (${Math.ceil(targets.length / BATCH)} calls)`);
     const { raw, usage } = await propose(all, targets);
     const { accepted, rejected } = filterProposals(all, raw);

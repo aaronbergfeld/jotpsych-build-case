@@ -1,6 +1,6 @@
 {
   "model": "gpt-5.4-mini",
-  "at": "2026-12-29T17:06:23.039Z",
+  "at": "2026-12-29T17:08:57.949Z",
   "usage": {
     "inputTokens": 5014,
     "outputTokens": 1281,
@@ -9,13 +9,8 @@
   },
   "accepted": {
     "connect_ehr": [
-      "sync notes",
       "push to ehr",
-      "send to ehr",
-      "export note",
-      "chart sync",
-      "sync chart",
-      "send chart"
+      "send to ehr"
     ],
     "create_claim": [
       "bill visit",
@@ -24,29 +19,19 @@
       "send claim",
       "claim submission",
       "insurance claim",
-      "submit to payer",
       "charge visit"
     ],
     "create_patient": [
-      "create chart",
-      "new chart",
       "register patient",
-      "patient intake",
-      "create client chart",
-      "add chart",
-      "chart intake"
+      "patient intake"
     ],
     "create_template": [
       "template builder",
-      "build note",
-      "new note template",
-      "chart template",
       "template editor"
     ],
     "invite_team_member": [
       "add teammate",
       "invite staff",
-      "add provider",
       "add therapist",
       "add psych np",
       "add admin",
@@ -64,101 +49,96 @@
     "record_session": [
       "record visit",
       "capture session",
-      "start audio",
       "start visit recording",
-      "record audio",
-      "dictation mode",
       "note recording"
     ],
     "schedule_appointment": [
       "book visit",
       "schedule visit",
-      "calendar appointment",
       "make appointment",
       "set appointment",
       "schedule session",
-      "book on calendar",
       "appointment booking"
     ],
     "send_form": [
       "intake packet",
       "send intake form",
-      "patient form",
       "assessment form",
       "screening form",
       "survey",
       "form link",
-      "consent form"
+      "consent form",
+      "paperwork"
     ],
     "upload_prior_notes": [
-      "upload chart notes",
-      "import chart",
       "old notes",
       "past notes",
-      "chart history",
       "prior charting",
       "scan notes",
-      "import pdfs"
+      "import pdfs",
+      "legacy notes",
+      "historical notes",
+      "old records"
     ],
     "write_prescription": [
       "start rx",
       "e script",
       "write rx",
       "prescription order",
-      "med order",
       "send prescription",
-      "new medication",
-      "electronic rx"
+      "electronic rx",
+      "e prescribing",
+      "rx order"
     ],
     "analytics": [
       "practice reports",
       "visit volume",
       "doc time",
-      "documentation time",
       "productivity",
       "attendance rates",
-      "appointment trends",
-      "utilization"
+      "utilization",
+      "visit stats",
+      "quality metrics"
     ],
     "audit_log": [
       "change log",
-      "user activity",
-      "chart access",
-      "record access",
       "view history",
       "edit history",
       "who opened",
-      "who changed"
+      "who changed",
+      "security log",
+      "hipaa audit",
+      "access history"
     ],
     "billing": [
-      "insurance billing",
       "claim status",
-      "billing dashboard",
       "payment posting",
       "era posting",
       "copay payments",
       "superbill export",
-      "charge capture"
+      "charge capture",
+      "claim scrubber",
+      "denials"
     ],
     "forms_library": [
-      "form templates",
       "questionnaire library",
       "intake questionnaires",
       "screening tools",
-      "patient questionnaires",
       "assessment library",
       "survey library",
-      "measure library"
+      "measure library",
+      "form bank",
+      "clinical forms"
     ],
     "help": [
       "knowledge base",
       "help docs",
-      "user guide",
       "support center",
       "training videos",
       "product help",
       "help articles",
-      "getting started"
+      "getting started",
+      "support docs"
     ],
     "integrations": [
       "ehr calendar",
@@ -185,10 +165,10 @@
       "note voice",
       "note tone",
       "note defaults",
-      "dictation style",
       "soap style",
       "dap style",
-      "concise note"
+      "concise note",
+      "detailed note"
     ],
     "notes": [
       "review notes",
@@ -197,18 +177,18 @@
       "note queue",
       "inbox notes",
       "draft notes",
-      "unsigned chart",
-      "pending note"
+      "pending note",
+      "note review"
     ],
     "patients": [
       "patient chart",
       "client chart",
+      "open chart",
       "patient roster",
       "active patients",
       "all patients",
       "chart list",
-      "patient directory",
-      "clinical roster"
+      "patient directory"
     ],
     "payer_settings": [
       "payer list",
@@ -245,11 +225,10 @@
       "name and creds",
       "sign off",
       "clinic signature",
-      "provider signature",
-      "display name",
-      "npi info"
+      "display name"
     ],
     "recordings": [
+      "session audio",
       "visit recording",
       "audio files",
       "recording history",
@@ -269,18 +248,14 @@
       "open slots"
     ],
     "subscription": [
-      "billing plan",
       "plan info",
       "manage plan",
-      "invoice history",
       "subscription plan",
-      "change plan",
-      "billing seats",
-      "payment method"
+      "change plan"
     ],
     "team": [
-      "team roster",
       "manage staff",
+      "invite provider",
       "access roles",
       "user access",
       "staff list",
@@ -288,7 +263,6 @@
     ],
     "templates": [
       "note sections",
-      "chart templates",
       "soap notes",
       "dap notes",
       "template library",
@@ -309,15 +283,111 @@
   "rejected": [
     {
       "key": "connect_ehr",
+      "text": "sync notes",
+      "reason": "contains_other_entry_word",
+      "other": "notes"
+    },
+    {
+      "key": "connect_ehr",
+      "text": "export note",
+      "reason": "contains_other_entry_word",
+      "other": "notes"
+    },
+    {
+      "key": "connect_ehr",
+      "text": "chart sync",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "connect_ehr",
       "text": "ehr sync",
       "reason": "collides_other_entry",
       "other": "integrations"
+    },
+    {
+      "key": "connect_ehr",
+      "text": "sync chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "connect_ehr",
+      "text": "send chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_claim",
+      "text": "submit to payer",
+      "reason": "contains_other_entry_word",
+      "other": "payer_settings"
+    },
+    {
+      "key": "create_claim",
+      "text": "create billing claim",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
+    },
+    {
+      "key": "create_patient",
+      "text": "create chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_patient",
+      "text": "new chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_patient",
+      "text": "open chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_patient",
+      "text": "create client chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_patient",
+      "text": "add chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "create_patient",
+      "text": "chart intake",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
     },
     {
       "key": "create_template",
       "text": "note template",
       "reason": "collides_other_entry",
       "other": "templates"
+    },
+    {
+      "key": "create_template",
+      "text": "build note",
+      "reason": "contains_other_entry_word",
+      "other": "notes"
+    },
+    {
+      "key": "create_template",
+      "text": "new note template",
+      "reason": "contains_other_entry_word",
+      "other": "notes"
+    },
+    {
+      "key": "create_template",
+      "text": "chart template",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
     },
     {
       "key": "create_template",
@@ -332,6 +402,54 @@
       "other": "templates"
     },
     {
+      "key": "invite_team_member",
+      "text": "invite provider",
+      "reason": "contains_other_entry_word",
+      "other": "team"
+    },
+    {
+      "key": "invite_team_member",
+      "text": "add provider",
+      "reason": "contains_other_entry_word",
+      "other": "team"
+    },
+    {
+      "key": "record_session",
+      "text": "start audio",
+      "reason": "contains_other_entry_word",
+      "other": "recordings"
+    },
+    {
+      "key": "record_session",
+      "text": "record audio",
+      "reason": "contains_other_entry_word",
+      "other": "recordings"
+    },
+    {
+      "key": "record_session",
+      "text": "session audio",
+      "reason": "contains_other_entry_word",
+      "other": "recordings"
+    },
+    {
+      "key": "record_session",
+      "text": "dictation mode",
+      "reason": "contains_other_entry_word",
+      "other": "recordings"
+    },
+    {
+      "key": "schedule_appointment",
+      "text": "calendar appointment",
+      "reason": "contains_other_entry_word",
+      "other": "schedule"
+    },
+    {
+      "key": "schedule_appointment",
+      "text": "book on calendar",
+      "reason": "contains_other_entry_word",
+      "other": "schedule"
+    },
+    {
       "key": "send_form",
       "text": "questionnaire",
       "reason": "collides_other_entry",
@@ -341,6 +459,114 @@
       "key": "send_form",
       "text": "send questionnaire",
       "reason": "duplicate_own"
+    },
+    {
+      "key": "send_form",
+      "text": "patient form",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "upload_prior_notes",
+      "text": "upload chart notes",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "upload_prior_notes",
+      "text": "import chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "upload_prior_notes",
+      "text": "chart history",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "upload_prior_notes",
+      "text": "outside chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "write_prescription",
+      "text": "med order",
+      "reason": "contains_other_entry_word",
+      "other": "prescriptions"
+    },
+    {
+      "key": "write_prescription",
+      "text": "new medication",
+      "reason": "contains_other_entry_word",
+      "other": "prescriptions"
+    },
+    {
+      "key": "analytics",
+      "text": "documentation time",
+      "reason": "contains_other_entry_word",
+      "other": "notes"
+    },
+    {
+      "key": "analytics",
+      "text": "appointment trends",
+      "reason": "contains_other_entry_word",
+      "other": "schedule"
+    },
+    {
+      "key": "audit_log",
+      "text": "user activity",
+      "reason": "contains_other_entry_word",
+      "other": "team"
+    },
+    {
+      "key": "audit_log",
+      "text": "chart access",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "audit_log",
+      "text": "record access",
+      "reason": "contains_other_entry_word",
+      "other": "record_session"
+    },
+    {
+      "key": "billing",
+      "text": "insurance billing",
+      "reason": "contains_other_entry_word",
+      "other": "payer_settings"
+    },
+    {
+      "key": "billing",
+      "text": "billing dashboard",
+      "reason": "contains_other_entry_word",
+      "other": "analytics"
+    },
+    {
+      "key": "forms_library",
+      "text": "form templates",
+      "reason": "contains_other_entry_word",
+      "other": "templates"
+    },
+    {
+      "key": "forms_library",
+      "text": "patient questionnaires",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "forms_library",
+      "text": "consent templates",
+      "reason": "contains_other_entry_word",
+      "other": "templates"
+    },
+    {
+      "key": "help",
+      "text": "user guide",
+      "reason": "contains_other_entry_word",
+      "other": "team"
     },
     {
       "key": "integrations",
@@ -385,9 +611,33 @@
       "other": "templates"
     },
     {
+      "key": "note_preferences",
+      "text": "dictation style",
+      "reason": "contains_other_entry_word",
+      "other": "recordings"
+    },
+    {
+      "key": "notes",
+      "text": "unsigned chart",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
+      "key": "patients",
+      "text": "patient records",
+      "reason": "contains_other_entry_word",
+      "other": "record_session"
+    },
+    {
       "key": "payer_settings",
       "text": "fee schedule",
       "reason": "duplicate_own"
+    },
+    {
+      "key": "payer_settings",
+      "text": "claims clearinghouse",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
     },
     {
       "key": "prescriptions",
@@ -407,10 +657,58 @@
       "reason": "duplicate_own"
     },
     {
+      "key": "profile",
+      "text": "provider signature",
+      "reason": "contains_other_entry_word",
+      "other": "team"
+    },
+    {
+      "key": "profile",
+      "text": "npi info",
+      "reason": "contains_other_entry_word",
+      "other": "practice_settings"
+    },
+    {
+      "key": "subscription",
+      "text": "billing plan",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
+    },
+    {
+      "key": "subscription",
+      "text": "invoice history",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
+    },
+    {
+      "key": "subscription",
+      "text": "billing seats",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
+    },
+    {
+      "key": "subscription",
+      "text": "payment method",
+      "reason": "contains_other_entry_word",
+      "other": "billing"
+    },
+    {
+      "key": "team",
+      "text": "team roster",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
+    },
+    {
       "key": "team",
       "text": "add clinician",
       "reason": "collides_other_entry",
       "other": "invite_team_member"
+    },
+    {
+      "key": "templates",
+      "text": "chart templates",
+      "reason": "contains_other_entry_word",
+      "other": "patients"
     },
     {
       "key": "templates",
@@ -419,72 +717,14 @@
       "other": "create_template"
     },
     {
-      "key": "create_claim",
-      "text": "create billing claim",
-      "reason": "over_cap"
-    },
-    {
-      "key": "create_patient",
-      "text": "open chart",
-      "reason": "proposed_for_multiple",
-      "other": "patients"
-    },
-    {
-      "key": "invite_team_member",
-      "text": "invite provider",
-      "reason": "proposed_for_multiple",
-      "other": "team"
-    },
-    {
       "key": "order_lab",
       "text": "send lab",
       "reason": "proposed_for_multiple",
       "other": "lab_orders"
     },
     {
-      "key": "record_session",
-      "text": "session audio",
-      "reason": "proposed_for_multiple",
-      "other": "recordings"
-    },
-    {
-      "key": "send_form",
-      "text": "paperwork",
-      "reason": "over_cap"
-    },
-    {
       "key": "send_form",
       "text": "send packet",
-      "reason": "over_cap"
-    },
-    {
-      "key": "upload_prior_notes",
-      "text": "legacy notes",
-      "reason": "over_cap"
-    },
-    {
-      "key": "upload_prior_notes",
-      "text": "outside chart",
-      "reason": "over_cap"
-    },
-    {
-      "key": "upload_prior_notes",
-      "text": "historical notes",
-      "reason": "over_cap"
-    },
-    {
-      "key": "upload_prior_notes",
-      "text": "old records",
-      "reason": "over_cap"
-    },
-    {
-      "key": "write_prescription",
-      "text": "e prescribing",
-      "reason": "over_cap"
-    },
-    {
-      "key": "write_prescription",
-      "text": "rx order",
       "reason": "over_cap"
     },
     {
@@ -494,47 +734,12 @@
     },
     {
       "key": "analytics",
-      "text": "visit stats",
-      "reason": "over_cap"
-    },
-    {
-      "key": "analytics",
-      "text": "quality metrics",
-      "reason": "over_cap"
-    },
-    {
-      "key": "analytics",
       "text": "no show rate",
       "reason": "over_cap"
     },
     {
       "key": "audit_log",
-      "text": "security log",
-      "reason": "over_cap"
-    },
-    {
-      "key": "audit_log",
-      "text": "hipaa audit",
-      "reason": "over_cap"
-    },
-    {
-      "key": "audit_log",
-      "text": "access history",
-      "reason": "over_cap"
-    },
-    {
-      "key": "audit_log",
       "text": "audit trail",
-      "reason": "over_cap"
-    },
-    {
-      "key": "billing",
-      "text": "claim scrubber",
-      "reason": "over_cap"
-    },
-    {
-      "key": "billing",
-      "text": "denials",
       "reason": "over_cap"
     },
     {
@@ -549,27 +754,7 @@
     },
     {
       "key": "forms_library",
-      "text": "consent templates",
-      "reason": "over_cap"
-    },
-    {
-      "key": "forms_library",
-      "text": "form bank",
-      "reason": "over_cap"
-    },
-    {
-      "key": "forms_library",
-      "text": "clinical forms",
-      "reason": "over_cap"
-    },
-    {
-      "key": "forms_library",
       "text": "paperwork library",
-      "reason": "over_cap"
-    },
-    {
-      "key": "help",
-      "text": "support docs",
       "reason": "over_cap"
     },
     {
@@ -600,22 +785,12 @@
     },
     {
       "key": "note_preferences",
-      "text": "detailed note",
-      "reason": "over_cap"
-    },
-    {
-      "key": "note_preferences",
       "text": "documentation style",
       "reason": "over_cap"
     },
     {
       "key": "note_preferences",
       "text": "charting style",
-      "reason": "over_cap"
-    },
-    {
-      "key": "notes",
-      "text": "note review",
       "reason": "over_cap"
     },
     {
@@ -635,9 +810,8 @@
     },
     {
       "key": "patients",
-      "text": "open chart",
-      "reason": "proposed_for_multiple",
-      "other": "create_patient"
+      "text": "clinical roster",
+      "reason": "over_cap"
     },
     {
       "key": "patients",
@@ -647,16 +821,6 @@
     {
       "key": "patients",
       "text": "patient files",
-      "reason": "over_cap"
-    },
-    {
-      "key": "patients",
-      "text": "patient records",
-      "reason": "over_cap"
-    },
-    {
-      "key": "payer_settings",
-      "text": "claims clearinghouse",
       "reason": "over_cap"
     },
     {
@@ -693,18 +857,6 @@
       "key": "prescriptions",
       "text": "script history",
       "reason": "over_cap"
-    },
-    {
-      "key": "recordings",
-      "text": "session audio",
-      "reason": "proposed_for_multiple",
-      "other": "record_session"
-    },
-    {
-      "key": "team",
-      "text": "invite provider",
-      "reason": "proposed_for_multiple",
-      "other": "invite_team_member"
     }
   ],
   "raw": {

@@ -7,7 +7,8 @@ import type { Alias } from "@/lib/registry";
  *
  * A proposal is kept only if, after normalizing to ASCII lowercase, it is not too short or
  * long, not a generic word that would match everything, not already this entry's label or
- * alias (or a plural/singular twin of one), and not another entry's label or alias. A text
+ * alias (or a plural/singular twin of one), not another entry's label or alias, and does not
+ * bring in a word that is another entry's one-word label or alias. A text
  * proposed for two entries is dropped from both: an alias must point at one place.
  */
 
@@ -44,6 +45,7 @@ export type RejectReason =
   | "duplicate_own"
   | "plural_twin"
   | "collides_other_entry"
+  | "contains_other_entry_word"
   | "proposed_for_multiple"
   | "over_cap";
 
@@ -84,11 +86,26 @@ export function filterProposals(entries: EntryAliases[], proposals: Map<string, 
   // Who already owns each normalized text: labels and aliases that will survive this run.
   const owner = new Map<string, string>();
   const ownerStem = new Map<string, string>();
+  // One-word labels and aliases ("Billing", "charts", "insurance"): a generated phrase for a
+  // different entry that contains one of these words would pull that word's searches away
+  // from its owner ("create chart" on Create patient outranking Patients for "chart").
+  // Unless the word is already in this entry's own label or aliases: siblings share words
+  // legitimately ("write rx" for Write prescription, whose aliases include "new rx").
+  const wordOwners = new Map<string, Set<string>>();
+  const ownWords = new Map<string, Set<string>>();
   for (const e of entries) {
     const kept = [e.label, ...e.aliases.filter((a) => !a.generated || !proposals.has(e.key)).map((a) => a.text)];
+    const words = new Set<string>();
+    ownWords.set(e.key, words);
     for (const t of kept) {
       const n = cleanAlias(t);
       if (!n) continue;
+      for (const w of tokens(stem(n))) words.add(w);
+      if (tokens(n).length === 1) {
+        const w = stem(n);
+        if (!wordOwners.has(w)) wordOwners.set(w, new Set());
+        wordOwners.get(w)!.add(e.key);
+      }
       if (!owner.has(n)) owner.set(n, e.key);
       if (!ownerStem.has(stem(n))) ownerStem.set(stem(n), e.key);
     }
@@ -115,6 +132,11 @@ export function filterProposals(entries: EntryAliases[], proposals: Map<string, 
       const os = ownerStem.get(stem(n));
       if (os === key) { reject("plural_twin"); continue; }
       if (os) { reject("collides_other_entry", os); continue; }
+      const taken = tokens(stem(n))
+        .filter((w) => !ownWords.get(key)?.has(w))
+        .map((w) => [...(wordOwners.get(w) ?? [])].find((k) => k !== key))
+        .find(Boolean);
+      if (taken) { reject("contains_other_entry_word", taken); continue; }
       out.push(n);
       if (!proposedBy.has(n)) proposedBy.set(n, new Set());
       proposedBy.get(n)!.add(key);

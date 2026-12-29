@@ -39,6 +39,17 @@ describe("filterProposals", () => {
     ]);
   });
 
+  it("rejects phrases containing another entry's one-word label or alias", () => {
+    const r = run({ create_claim: ["insurance claim", "billing claim", "file claim"], billing: ["superbill export"] });
+    expect(r.accepted.get("create_claim")).toEqual(["file claim"]);
+    expect(reasonOf(r, "insurance claim")).toBe("contains_other_entry_word");
+    expect(reasonOf(r, "billing claim")).toBe("contains_other_entry_word");
+    // Words the entry already uses are fine, even if another entry owns them as one word.
+    expect(r.accepted.get("billing")).toEqual(["superbill export"]);
+    const r2 = run({ payer_settings: ["billing insurance"] });
+    expect(reasonOf(r2, "billing insurance")).toBe("contains_other_entry_word");
+  });
+
   it("drops a text proposed for two entries from both", () => {
     const r = run({ billing: ["cms 1500", "copay"], create_claim: ["cms 1500", "file claim"] });
     expect(r.accepted.get("billing")).toEqual(["copay"]);

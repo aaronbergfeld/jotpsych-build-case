@@ -1,11 +1,11 @@
 {
   "label": "after",
-  "at": "2026-12-29T17:06:45.829Z",
+  "at": "2026-12-29T17:09:10.437Z",
   "n": 86,
   "overall": {
     "n": 86,
     "top1": 62,
-    "top3": 63
+    "top3": 62
   },
   "byCategory": {
     "label": {
@@ -16,7 +16,7 @@
     "phrasing": {
       "n": 60,
       "top1": 36,
-      "top3": 37
+      "top3": 36
     },
     "patient-name": {
       "n": 4,
@@ -40,8 +40,8 @@
     }
   },
   "latency": {
-    "medianMs": 24.6,
-    "p95Ms": 31.3
+    "medianMs": 25.7,
+    "p95Ms": 32.9
   },
   "outcomes": [
     {
@@ -55,10 +55,10 @@
       "got": [
         "patients",
         "create_patient",
-        "send_form"
+        "pt_002"
       ],
       "strength": "strong",
-      "serverMs": 25.2
+      "serverMs": 27.1
     },
     {
       "q": "billing",
@@ -69,11 +69,10 @@
       "top1": true,
       "top3": true,
       "got": [
-        "billing",
-        "subscription"
+        "billing"
       ],
       "strength": "strong",
-      "serverMs": 27.4
+      "serverMs": 26.6
     },
     {
       "q": "send form",
@@ -87,7 +86,7 @@
         "send_form"
       ],
       "strength": "strong",
-      "serverMs": 23.1
+      "serverMs": 25.2
     },
     {
       "q": "schedule appointment",
@@ -101,7 +100,7 @@
         "schedule_appointment"
       ],
       "strength": "strong",
-      "serverMs": 31.3
+      "serverMs": 28.9
     },
     {
       "q": "lab orders",
@@ -116,7 +115,7 @@
         "order_lab"
       ],
       "strength": "strong",
-      "serverMs": 25.2
+      "serverMs": 23.7
     },
     {
       "q": "practice analytics",
@@ -130,7 +129,7 @@
         "analytics"
       ],
       "strength": "strong",
-      "serverMs": 23.6
+      "serverMs": 28.3
     },
     {
       "q": "superbill",
@@ -145,7 +144,7 @@
         "create_claim"
       ],
       "strength": "weak",
-      "serverMs": 31.6
+      "serverMs": 32.7
     },
     {
       "q": "cpt codes",
@@ -159,7 +158,7 @@
         "billing"
       ],
       "strength": "strong",
-      "serverMs": 22.1
+      "serverMs": 23.4
     },
     {
       "q": "copay",
@@ -173,7 +172,7 @@
         "billing"
       ],
       "strength": "strong",
-      "serverMs": 24
+      "serverMs": 23.9
     },
     {
       "q": "outstanding balance",
@@ -185,7 +184,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 21.3
+      "serverMs": 32.9
     },
     {
       "q": "remittance",
@@ -197,7 +196,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 22.8
+      "serverMs": 22.7
     },
     {
       "q": "insurance",
@@ -209,11 +208,10 @@
       "top3": true,
       "got": [
         "payer_settings",
-        "create_claim",
-        "billing"
+        "create_claim"
       ],
       "strength": "strong",
-      "serverMs": 24.1
+      "serverMs": 25.6
     },
     {
       "q": "payer list",
@@ -225,11 +223,10 @@
       "top3": true,
       "got": [
         "payer_settings",
-        "patients",
-        "create_claim"
+        "patients"
       ],
       "strength": "strong",
-      "serverMs": 25.4
+      "serverMs": 22.5
     },
     {
       "q": "add a therapist",
@@ -243,7 +240,7 @@
         "invite_team_member"
       ],
       "strength": "strong",
-      "serverMs": 25
+      "serverMs": 28.1
     },
     {
       "q": "onboard new clinician",
@@ -255,7 +252,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 25.1
+      "serverMs": 26.1
     },
     {
       "q": "user roles",
@@ -267,7 +264,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 24.5
+      "serverMs": 44.7
     },
     {
       "q": "npi number",
@@ -279,7 +276,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 23.6
+      "serverMs": 21.1
     },
     {
       "q": "office address",
@@ -291,7 +288,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 21.3
+      "serverMs": 25.7
     },
     {
       "q": "tax id",
@@ -303,7 +300,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 24.8
+      "serverMs": 25.4
     },
     {
       "q": "cancel subscription",
@@ -317,7 +314,7 @@
         "subscription"
       ],
       "strength": "weak",
-      "serverMs": 27.9
+      "serverMs": 26.8
     },
     {
       "q": "add seats",
@@ -329,7 +326,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 24.2
+      "serverMs": 27.7
     },
     {
       "q": "update credit card",
@@ -341,7 +338,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 26.2
+      "serverMs": 23.4
     },
     {
       "q": "submit to insurance",
@@ -353,7 +350,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 24.8
+      "serverMs": 26.6
     },
     {
       "q": "cms 1500",
@@ -365,7 +362,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 23.7
+      "serverMs": 23.8
     },
     {
       "q": "bill a session",
@@ -377,7 +374,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 36.9
+      "serverMs": 28.2
     },
     {
       "q": "no show rate",
@@ -389,7 +386,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 34.7
+      "serverMs": 26.2
     },
     {
       "q": "productivity report",
@@ -403,7 +400,7 @@
         "analytics"
       ],
       "strength": "weak",
-      "serverMs": 26.2
+      "serverMs": 24.8
     },
     {
       "q": "link my ehr",
@@ -415,7 +412,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 25.1
+      "serverMs": 25.7
     },
     {
       "q": "google calendar",
@@ -427,7 +424,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 25.3
+      "serverMs": 23.8
     },
     {
       "q": "my calendar",
@@ -438,11 +435,10 @@
       "top1": true,
       "top3": true,
       "got": [
-        "schedule",
-        "schedule_appointment"
+        "schedule"
       ],
       "strength": "weak",
-      "serverMs": 19.7
+      "serverMs": 26.3
     },
     {
       "q": "todays appointments",
@@ -453,11 +449,10 @@
       "top1": true,
       "top3": true,
       "got": [
-        "schedule",
-        "analytics"
+        "schedule"
       ],
       "strength": "weak",
-      "serverMs": 25.3
+      "serverMs": 24.8
     },
     {
       "q": "phq9",
@@ -472,7 +467,7 @@
         "send_form"
       ],
       "strength": "weak",
-      "serverMs": 24.6
+      "serverMs": 24
     },
     {
       "q": "gad7",
@@ -487,7 +482,7 @@
         "send_form"
       ],
       "strength": "weak",
-      "serverMs": 17.9
+      "serverMs": 25
     },
     {
       "q": "assessments",
@@ -502,7 +497,7 @@
         "send_form"
       ],
       "strength": "strong",
-      "serverMs": 23.3
+      "serverMs": 20.8
     },
     {
       "q": "send phq9",
@@ -516,7 +511,7 @@
         "send_form"
       ],
       "strength": "strong",
-      "serverMs": 24.2
+      "serverMs": 26.5
     },
     {
       "q": "intake packet",
@@ -531,7 +526,7 @@
         "create_patient"
       ],
       "strength": "strong",
-      "serverMs": 24.8
+      "serverMs": 25.6
     },
     {
       "q": "start recording",
@@ -546,7 +541,7 @@
         "recordings"
       ],
       "strength": "strong",
-      "serverMs": 23.3
+      "serverMs": 26.5
     },
     {
       "q": "dictate",
@@ -558,11 +553,10 @@
       "top3": true,
       "got": [
         "record_session",
-        "recordings",
-        "note_preferences"
+        "recordings"
       ],
       "strength": "strong",
-      "serverMs": 20.9
+      "serverMs": 23.5
     },
     {
       "q": "begin session",
@@ -576,7 +570,7 @@
         "schedule_appointment"
       ],
       "strength": "weak",
-      "serverMs": 29.9
+      "serverMs": 27.8
     },
     {
       "q": "ambient scribe",
@@ -588,7 +582,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 23.7
+      "serverMs": 27.7
     },
     {
       "q": "notes to sign",
@@ -602,7 +596,7 @@
         "notes"
       ],
       "strength": "weak",
-      "serverMs": 26
+      "serverMs": 23.2
     },
     {
       "q": "incomplete notes",
@@ -614,7 +608,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 25.3
+      "serverMs": 24.6
     },
     {
       "q": "fax records",
@@ -628,21 +622,19 @@
         "upload_prior_notes"
       ],
       "strength": "weak",
-      "serverMs": 23.6
+      "serverMs": 25.6
     },
     {
       "q": "import old charts",
       "category": "phrasing",
       "clinician": "cl_lee",
       "expect": "upload_prior_notes",
-      "rank": 1,
-      "top1": true,
-      "top3": true,
-      "got": [
-        "upload_prior_notes"
-      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
       "strength": "weak",
-      "serverMs": 27.3
+      "serverMs": 26.4
     },
     {
       "q": "treatment goals",
@@ -656,7 +648,7 @@
         "treatment_plans"
       ],
       "strength": "strong",
-      "serverMs": 25.5
+      "serverMs": 24.6
     },
     {
       "q": "master treatment plan",
@@ -670,7 +662,7 @@
         "treatment_plans"
       ],
       "strength": "weak",
-      "serverMs": 26.5
+      "serverMs": 28.5
     },
     {
       "q": "soap note format",
@@ -684,7 +676,7 @@
         "templates"
       ],
       "strength": "weak",
-      "serverMs": 24.7
+      "serverMs": 24.3
     },
     {
       "q": "make a new template",
@@ -698,7 +690,7 @@
         "create_template"
       ],
       "strength": "weak",
-      "serverMs": 26.9
+      "serverMs": 26.7
     },
     {
       "q": "refill request",
@@ -712,7 +704,7 @@
         "prescriptions"
       ],
       "strength": "strong",
-      "serverMs": 23.4
+      "serverMs": 23.6
     },
     {
       "q": "e prescribe",
@@ -727,7 +719,7 @@
         "prescriptions"
       ],
       "strength": "strong",
-      "serverMs": 26.8
+      "serverMs": 24.8
     },
     {
       "q": "med list",
@@ -743,7 +735,7 @@
         "pt_029"
       ],
       "strength": "strong",
-      "serverMs": 26
+      "serverMs": 25.7
     },
     {
       "q": "check lithium",
@@ -757,7 +749,7 @@
         "pt_003"
       ],
       "strength": "weak",
-      "serverMs": 24.1
+      "serverMs": 25.1
     },
     {
       "q": "cbc",
@@ -772,7 +764,7 @@
         "order_lab"
       ],
       "strength": "strong",
-      "serverMs": 23.3
+      "serverMs": 25
     },
     {
       "q": "book follow up",
@@ -786,7 +778,7 @@
         "schedule_appointment"
       ],
       "strength": "weak",
-      "serverMs": 20.6
+      "serverMs": 26.9
     },
     {
       "q": "reschedule",
@@ -801,7 +793,7 @@
         "schedule_appointment"
       ],
       "strength": "weak",
-      "serverMs": 25.5
+      "serverMs": 25.7
     },
     {
       "q": "new intake",
@@ -817,7 +809,7 @@
         "forms_library"
       ],
       "strength": "strong",
-      "serverMs": 25.2
+      "serverMs": 26.1
     },
     {
       "q": "register client",
@@ -831,7 +823,7 @@
         "create_patient"
       ],
       "strength": "weak",
-      "serverMs": 22.2
+      "serverMs": 25.5
     },
     {
       "q": "shorter notes",
@@ -843,7 +835,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 24.7
+      "serverMs": 27.5
     },
     {
       "q": "note tone",
@@ -855,11 +847,10 @@
       "top3": true,
       "got": [
         "note_preferences",
-        "templates",
-        "create_template"
+        "templates"
       ],
       "strength": "strong",
-      "serverMs": 23.2
+      "serverMs": 24.8
     },
     {
       "q": "change password",
@@ -871,7 +862,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 20.3
+      "serverMs": 25
     },
     {
       "q": "e signature",
@@ -892,16 +883,16 @@
       "category": "phrasing",
       "clinician": "cl_lee",
       "expect": "recordings",
-      "rank": 3,
-      "top1": false,
+      "rank": 1,
+      "top1": true,
       "top3": true,
       "got": [
+        "recordings",
         "record_session",
-        "schedule_appointment",
-        "recordings"
+        "schedule_appointment"
       ],
-      "strength": "weak",
-      "serverMs": 26.6
+      "strength": "strong",
+      "serverMs": 32.3
     },
     {
       "q": "report a bug",
@@ -913,7 +904,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 25.1
+      "serverMs": 25.2
     },
     {
       "q": "upgrade to pro",
@@ -925,7 +916,7 @@
       "top3": false,
       "got": [],
       "strength": "weak",
-      "serverMs": 23
+      "serverMs": 24.1
     },
     {
       "q": "add first patient",
@@ -939,7 +930,7 @@
         "create_patient"
       ],
       "strength": "weak",
-      "serverMs": 27
+      "serverMs": 49.2
     },
     {
       "q": "invite my colleague",
@@ -953,7 +944,7 @@
         "invite_team_member"
       ],
       "strength": "strong",
-      "serverMs": 25.1
+      "serverMs": 35.1
     },
     {
       "q": "maya",
@@ -969,7 +960,7 @@
         "pt_002"
       ],
       "strength": "strong",
-      "serverMs": 18.9
+      "serverMs": 34.5
     },
     {
       "q": "maia patel",
@@ -983,7 +974,7 @@
         "pt_002"
       ],
       "strength": "strong",
-      "serverMs": 20.3
+      "serverMs": 27.2
     },
     {
       "q": "elisabeth cheng",
@@ -998,7 +989,7 @@
         "pt_003"
       ],
       "strength": "strong",
-      "serverMs": 19.6
+      "serverMs": 23.1
     },
     {
       "q": "jon smyth",
@@ -1014,7 +1005,7 @@
         "pt_011"
       ],
       "strength": "strong",
-      "serverMs": 24.2
+      "serverMs": 25.7
     },
     {
       "q": "liz chen",
@@ -1029,7 +1020,7 @@
         "pt_004"
       ],
       "strength": "strong",
-      "serverMs": 26
+      "serverMs": 24.7
     },
     {
       "q": "kate obrien",
@@ -1043,7 +1034,7 @@
         "pt_005"
       ],
       "strength": "strong",
-      "serverMs": 19.2
+      "serverMs": 26.7
     },
     {
       "q": "alex gutierrez",
@@ -1058,7 +1049,7 @@
         "pt_008"
       ],
       "strength": "strong",
-      "serverMs": 56.4
+      "serverMs": 24
     },
     {
       "q": "sasha",
@@ -1070,11 +1061,11 @@
       "top3": true,
       "got": [
         "pt_008",
-        "pt_032",
-        "pt_031"
+        "pt_031",
+        "pt_032"
       ],
       "strength": "strong",
-      "serverMs": 21.4
+      "serverMs": 25.7
     },
     {
       "q": "jack smithers",
@@ -1089,7 +1080,7 @@
         "pt_009"
       ],
       "strength": "strong",
-      "serverMs": 21
+      "serverMs": 27.1
     },
     {
       "q": "bobby johnson",
@@ -1103,7 +1094,7 @@
         "pt_012"
       ],
       "strength": "strong",
-      "serverMs": 25.4
+      "serverMs": 24.1
     },
     {
       "q": "teddy brooks",
@@ -1118,7 +1109,7 @@
         "pt_026"
       ],
       "strength": "strong",
-      "serverMs": 25.1
+      "serverMs": 26.5
     },
     {
       "q": "katherine obrian",
@@ -1132,7 +1123,7 @@
         "pt_005"
       ],
       "strength": "strong",
-      "serverMs": 19.8
+      "serverMs": 26
     },
     {
       "q": "siobahn murphy",
@@ -1146,7 +1137,7 @@
         "pt_016"
       ],
       "strength": "weak",
-      "serverMs": 25.9
+      "serverMs": 25.6
     },
     {
       "q": "chloe dubois",
@@ -1160,7 +1151,7 @@
         "pt_017"
       ],
       "strength": "strong",
-      "serverMs": 24.6
+      "serverMs": 25.2
     },
     {
       "q": "thomas brooks",
@@ -1175,7 +1166,7 @@
         "pt_025"
       ],
       "strength": "strong",
-      "serverMs": 20.5
+      "serverMs": 25.3
     },
     {
       "q": "fatima hasan",
@@ -1189,7 +1180,7 @@
         "pt_030"
       ],
       "strength": "strong",
-      "serverMs": 24
+      "serverMs": 25.6
     },
     {
       "q": "lindquist",
@@ -1203,7 +1194,7 @@
         "pt_033"
       ],
       "strength": "weak",
-      "serverMs": 19.8
+      "serverMs": 25.5
     },
     {
       "q": "4821137",
@@ -1219,7 +1210,7 @@
         "pt_005"
       ],
       "strength": "strong",
-      "serverMs": 21.3
+      "serverMs": 27.1
     },
     {
       "q": "4822644",
@@ -1231,11 +1222,11 @@
       "top3": true,
       "got": [
         "pt_012",
-        "pt_003",
-        "pt_001"
+        "pt_008",
+        "pt_009"
       ],
       "strength": "strong",
-      "serverMs": 25.2
+      "serverMs": 25.9
     },
     {
       "q": "4825110",
@@ -1247,11 +1238,11 @@
       "top3": true,
       "got": [
         "pt_030",
-        "pt_032",
-        "pt_031"
+        "pt_031",
+        "pt_034"
       ],
       "strength": "strong",
-      "serverMs": 24.4
+      "serverMs": 26.1
     }
   ]
 }
