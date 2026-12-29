@@ -46,3 +46,6 @@ next-env.d.ts
 CLAUDE.md
 CLAUDE.local.md
 *.local.md
+
+# agent worktrees
+.claude/worktrees/
