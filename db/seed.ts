@@ -5,6 +5,8 @@
 // Appointments are generated for every day from 14 days ago to 60 days ahead, so "today"
 // has a schedule whenever the demo is opened.
 // Run: pnpm db:seed
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Pool } from "@neondatabase/serverless";
 import { gramCounts, indexRows, type PatientIdentity } from "../src/lib/blind-index";
 import { encryptJson } from "../src/lib/phi-crypto";
@@ -28,7 +30,7 @@ const clinicianRows: Record<string, { permissions: string[]; flags: string[] }> 
 };
 
 // [first, last, preferred, dob]. Near-duplicates on purpose: typos must still pick the right one.
-const PEOPLE: [string, string, string | null, string][] = [
+export const PEOPLE: [string, string, string | null, string][] = [
   ["Maya", "Thompson", null, "1991-04-12"],
   ["Maia", "Patel", null, "1987-09-30"],
   ["Elizabeth", "Chen", "Liz", "1979-02-03"],
@@ -71,7 +73,7 @@ const PEOPLE: [string, string, string | null, string][] = [
   ["Lucas", "Moreau", null, "1987-02-11"],
 ];
 
-const patients = PEOPLE.map(([firstName, lastName, preferredName, dob], i) => ({
+export const patients = PEOPLE.map(([firstName, lastName, preferredName, dob], i) => ({
   id: `pt_${String(i + 1).padStart(3, "0")}`,
   identity: { firstName, lastName, preferredName, mrn: String(4821000 + (i + 1) * 137) } as PatientIdentity,
   dob,
@@ -189,7 +191,10 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Run only as a script, so bench/ can import PEOPLE without seeding.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

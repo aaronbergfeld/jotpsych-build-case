@@ -14,7 +14,9 @@
     "eval": "tsx --env-file-if-exists=.env.local evals/run-all.ts",
     "eval:search": "tsx --env-file-if-exists=.env.local evals/search-eval.ts",
     "eval:ask": "tsx --env-file-if-exists=.env.local evals/ask-eval.ts",
-    "aliases:generate": "tsx --env-file-if-exists=.env.local scripts/generate-aliases.ts"
+    "aliases:generate": "tsx --env-file-if-exists=.env.local scripts/generate-aliases.ts",
+    "bench:seed": "tsx bench/seed.ts",
+    "bench:search": "tsx bench/search.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.145",
