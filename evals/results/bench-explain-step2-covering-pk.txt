@@ -1,0 +1,273 @@
+-- pr_bench_100k [preferred] (17 chars, 153848 postings, 120.7 ms)
+Result  (cost=8090.80..8090.81 rows=1 width=96) (actual time=142.176..142.191 rows=1 loops=1)
+  Buffers: shared hit=1914
+  CTE ctx
+    ->  Nested Loop  (cost=0.29..16.35 rows=1 width=192) (actual time=0.012..0.015 rows=1 loops=1)
+          Buffers: shared hit=4
+          ->  Index Scan using clinicians_pkey on clinicians c  (cost=0.15..8.17 rows=1 width=160) (actual time=0.007..0.007 rows=1 loops=1)
+                Index Cond: (id = 'cl_bench_100k'::text)
+                Filter: (practice_id = 'pr_bench_100k'::text)
+                Buffers: shared hit=2
+          ->  Index Scan using practices_pkey on practices p  (cost=0.15..8.17 rows=1 width=96) (actual time=0.003..0.004 rows=1 loops=1)
+                Index Cond: (id = 'pr_bench_100k'::text)
+                Buffers: shared hit=2
+  CTE hits
+    ->  HashAggregate  (cost=569.31..660.94 rows=6109 width=27) (actual time=73.418..87.701 rows=64506 loops=1)
+          Group Key: g.patient_id, g.field
+          Batches: 1  Memory Usage: 12305kB
+          Buffers: shared hit=1598
+          InitPlan 2
+            ->  CTE Scan on ctx  (cost=0.00..0.02 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+          ->  Result  (cost=0.56..447.11 rows=6109 width=22) (actual time=0.018..34.741 rows=153848 loops=1)
+                One-Time Filter: (InitPlan 2).col1
+                Buffers: shared hit=1598
+                ->  Nested Loop  (cost=0.56..447.11 rows=6109 width=22) (actual time=0.018..24.977 rows=153848 loops=1)
+                      Buffers: shared hit=1598
+                      ->  ProjectSet  (cost=0.00..0.12 rows=21 width=32) (actual time=0.001..0.007 rows=21 loops=1)
+                            ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+                      ->  Index Only Scan using patient_grams_pkey on patient_grams g  (cost=0.56..18.38 rows=291 width=39) (actual time=0.010..0.715 rows=7326 loops=21)
+                            Index Cond: ((practice_id = 'pr_bench_100k'::text) AND (gram = (unnest('{gJuTuCud8Sj0wdFg,RlukjchZE_xmbpY0,24kzVRXnSHycNDdL,gwMsN2IY8uzw6rQW,hCNGIlQcZ2Uk3Jgm,Gef2CyC01jbVasso,-hwUlhZIZl9HRNJ2,G_b8217CGMWsC3N-,CdBU6-QdfTaemLVJ,38chKbX5GZhd0dgs,UTa8vwzTuNqeHo5Y,r16PwPfWUmeyVnfZ,4-XU6ofesKIKWT6q,NJF0xo3rIr4UHPr5,bJL3MUeLMRyJFb0q,mfLcY6urKYALHDCY,o2-kD1g9iPVJXXzd,Zlz0K4Yyw__ZO4X0,K6i93IlXqE7BKE81,U5tahMYaWXpF6_Z_,h5ewQr4_dPwArgoh}'::text[]))))
+                            Heap Fetches: 0
+                            Buffers: shared hit=1598
+  InitPlan 4
+    ->  CTE Scan on ctx ctx_1  (cost=0.00..0.02 rows=1 width=32) (actual time=0.020..0.021 rows=1 loops=1)
+          Buffers: shared hit=4
+  InitPlan 7
+    ->  Aggregate  (cost=7088.80..7088.81 rows=1 width=32) (actual time=141.779..141.782 rows=1 loops=1)
+          Buffers: shared hit=1898
+          ->  Nested Loop  (cost=328.32..1911.40 rows=200 width=270) (actual time=141.177..141.484 rows=50 loops=1)
+                Buffers: shared hit=1798
+                ->  HashAggregate  (cost=327.90..330.40 rows=200 width=64) (actual time=141.150..141.163 rows=50 loops=1)
+                      Group Key: h.patient_id
+                      Batches: 1  Memory Usage: 96kB
+                      Buffers: shared hit=1598
+                      ->  Hash Join  (cost=177.89..316.45 rows=1527 width=73) (actual time=133.944..140.997 rows=100 loops=1)
+                            Hash Cond: (h.patient_id = c_1.patient_id)
+                            Buffers: shared hit=1598
+                            ->  CTE Scan on hits h  (cost=0.00..122.18 rows=6109 width=73) (actual time=73.420..76.103 rows=64506 loops=1)
+                                  Buffers: shared hit=1598
+                            ->  Hash  (cost=177.27..177.27 rows=50 width=32) (actual time=60.461..60.463 rows=50 loops=1)
+                                  Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                  ->  Subquery Scan on c_1  (cost=176.64..177.27 rows=50 width=32) (actual time=60.443..60.452 rows=50 loops=1)
+                                        ->  Limit  (cost=176.64..176.77 rows=50 width=37) (actual time=60.441..60.447 rows=50 loops=1)
+                                              ->  Sort  (cost=176.64..177.14 rows=200 width=37) (actual time=60.439..60.442 rows=50 loops=1)
+                                                    Sort Key: (bool_or(hits.is_full)) DESC, (max(hits.shared)) DESC
+                                                    Sort Method: top-N heapsort  Memory: 29kB
+                                                    ->  HashAggregate  (cost=168.00..170.00 rows=200 width=37) (actual time=45.167..54.204 rows=53553 loops=1)
+                                                          Group Key: hits.patient_id
+                                                          Batches: 1  Memory Usage: 8225kB
+                                                          ->  CTE Scan on hits  (cost=0.00..122.18 rows=6109 width=37) (actual time=0.000..27.207 rows=64506 loops=1)
+                ->  Index Scan using patients_pkey on patients p_1  (cost=0.42..7.89 rows=1 width=238) (actual time=0.006..0.006 rows=1 loops=50)
+                      Index Cond: (id = h.patient_id)
+                      Buffers: shared hit=200
+          SubPlan 5
+            ->  Aggregate  (cost=17.70..17.71 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=50)
+                  Buffers: shared hit=50
+                  ->  Nested Loop  (cost=4.31..17.70 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=50)
+                        Buffers: shared hit=50
+                        ->  Bitmap Heap Scan on appointments a  (cost=4.16..9.51 rows=1 width=40) (actual time=0.001..0.001 rows=0 loops=50)
+                              Recheck Cond: (patient_id = p_1.id)
+                              Filter: (clinician_id = 'cl_bench_100k'::text)
+                              Buffers: shared hit=50
+                              ->  Bitmap Index Scan on appointments_patient_idx  (cost=0.00..4.16 rows=2 width=0) (actual time=0.001..0.001 rows=0 loops=50)
+                                    Index Cond: (patient_id = p_1.id)
+                                    Buffers: shared hit=50
+                        ->  Index Scan using practices_pkey on practices pr  (cost=0.15..8.18 rows=1 width=64) (never executed)
+                              Index Cond: (id = a.practice_id)
+                              Filter: (((a.starts_at AT TIME ZONE timezone))::date = ((now() AT TIME ZONE timezone))::date)
+          SubPlan 6
+            ->  Index Scan using recents_pkey on recents r  (cost=0.15..8.17 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=50)
+                  Index Cond: ((clinician_id = 'cl_bench_100k'::text) AND (kind = 'patient'::text) AND (ref_id = p_1.id))
+                  Buffers: shared hit=50
+  InitPlan 12
+    ->  Aggregate  (cost=324.67..324.68 rows=1 width=32) (actual time=0.369..0.374 rows=1 loops=1)
+          Buffers: shared hit=12
+          ->  Subquery Scan on reg  (cost=30.66..324.58 rows=32 width=280) (actual time=0.199..0.355 rows=10 loops=1)
+                Buffers: shared hit=12
+                ->  GroupAggregate  (cost=30.66..324.26 rows=32 width=328) (actual time=0.194..0.346 rows=10 loops=1)
+                      Group Key: e.id
+                      Buffers: shared hit=12
+                      InitPlan 11
+                        ->  CTE Scan on ctx ctx_2  (cost=0.00..0.02 rows=1 width=0) (actual time=0.001..0.001 rows=1 loops=1)
+                      ->  Sort  (cost=30.64..30.72 rows=32 width=416) (actual time=0.153..0.156 rows=10 loops=1)
+                            Sort Key: e.id
+                            Sort Method: quicksort  Memory: 28kB
+                            Buffers: shared hit=2
+                            ->  Result  (cost=15.95..29.84 rows=32 width=416) (actual time=0.135..0.144 rows=10 loops=1)
+                                  One-Time Filter: (InitPlan 11).col1
+                                  Buffers: shared hit=2
+                                  ->  Hash Join  (cost=15.95..29.84 rows=32 width=416) (actual time=0.132..0.140 rows=10 loops=1)
+                                        Hash Cond: (e.id = t.entry_id)
+                                        Buffers: shared hit=2
+                                        ->  Seq Scan on registry_entries e  (cost=0.00..12.20 rows=220 width=288) (actual time=0.009..0.011 rows=31 loops=1)
+                                              Buffers: shared hit=1
+                                        ->  Hash  (cost=15.55..15.55 rows=32 width=160) (actual time=0.116..0.118 rows=10 loops=1)
+                                              Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                              Buffers: shared hit=1
+                                              ->  Seq Scan on registry_terms t  (cost=0.00..15.55 rows=32 width=160) (actual time=0.012..0.113 rows=10 loops=1)
+                                                    Filter: ((tris && '{"  j"," ji",jim,"im ","  s"," sm",smi,mit,ith,"th ","  h"," ho",hol,olw,lwe,wel,ell}'::text[]) OR (norm = 'jim smith holwell'::text))
+                                                    Rows Removed by Filter: 21
+                                                    Buffers: shared hit=1
+                      SubPlan 10
+                        ->  Index Scan using recents_pkey on recents r_1  (cost=0.15..8.17 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=10)
+                              Index Cond: ((clinician_id = 'cl_bench_100k'::text) AND (kind = e.kind) AND (ref_id = e.key))
+                              Buffers: shared hit=10
+                      SubPlan 8
+                        ->  HashSetOp Intersect  (cost=0.00..0.64 rows=10 width=36) (actual time=0.011..0.011 rows=1 loops=10)
+                              ->  Append  (cost=0.00..0.58 rows=27 width=36) (actual time=0.001..0.007 rows=32 loops=10)
+                                    ->  Subquery Scan on "*SELECT* 1"  (cost=0.00..0.17 rows=10 width=36) (actual time=0.001..0.003 rows=15 loops=10)
+                                          ->  ProjectSet  (cost=0.00..0.07 rows=10 width=32) (actual time=0.000..0.001 rows=15 loops=10)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=10)
+                                    ->  Subquery Scan on "*SELECT* 2"  (cost=0.00..0.27 rows=17 width=36) (actual time=0.001..0.003 rows=17 loops=10)
+                                          ->  ProjectSet  (cost=0.00..0.10 rows=17 width=32) (actual time=0.001..0.001 rows=17 loops=10)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=10)
+                      SubPlan 9
+                        ->  HashSetOp Intersect  (cost=0.00..0.33 rows=3 width=36) (actual time=0.003..0.003 rows=0 loops=10)
+                              ->  Append  (cost=0.00..0.30 rows=13 width=36) (actual time=0.000..0.002 rows=5 loops=10)
+                                    ->  Subquery Scan on "*SELECT* 2_1"  (cost=0.00..0.06 rows=3 width=36) (actual time=0.000..0.001 rows=3 loops=10)
+                                          ->  ProjectSet  (cost=0.00..0.03 rows=3 width=32) (actual time=0.000..0.000 rows=3 loops=10)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=10)
+                                    ->  Subquery Scan on "*SELECT* 1_1"  (cost=0.00..0.17 rows=10 width=36) (actual time=0.000..0.001 rows=2 loops=10)
+                                          ->  ProjectSet  (cost=0.00..0.07 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=10)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=10)
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.692 ms
+Execution Time: 143.375 ms
+
+-- pr_bench_100k [name] (11 chars, 182454 postings, 113.4 ms)
+Result  (cost=7668.36..7668.37 rows=1 width=96) (actual time=141.554..141.569 rows=1 loops=1)
+  Buffers: shared hit=2135
+  CTE ctx
+    ->  Nested Loop  (cost=0.29..16.35 rows=1 width=192) (actual time=0.020..0.023 rows=1 loops=1)
+          Buffers: shared hit=4
+          ->  Index Scan using clinicians_pkey on clinicians c  (cost=0.15..8.17 rows=1 width=160) (actual time=0.010..0.011 rows=1 loops=1)
+                Index Cond: (id = 'cl_bench_100k'::text)
+                Filter: (practice_id = 'pr_bench_100k'::text)
+                Buffers: shared hit=2
+          ->  Index Scan using practices_pkey on practices p  (cost=0.15..8.17 rows=1 width=96) (actual time=0.007..0.008 rows=1 loops=1)
+                Index Cond: (id = 'pr_bench_100k'::text)
+                Buffers: shared hit=2
+  CTE hits
+    ->  HashAggregate  (cost=379.56..440.65 rows=4073 width=27) (actual time=89.430..99.457 rows=53918 loops=1)
+          Group Key: g.patient_id, g.field
+          Batches: 1  Memory Usage: 11281kB
+          Buffers: shared hit=1817
+          InitPlan 2
+            ->  CTE Scan on ctx  (cost=0.00..0.02 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+          ->  Result  (cost=0.56..298.08 rows=4073 width=22) (actual time=0.027..41.939 rows=182454 loops=1)
+                One-Time Filter: (InitPlan 2).col1
+                Buffers: shared hit=1817
+                ->  Nested Loop  (cost=0.56..298.08 rows=4073 width=22) (actual time=0.027..29.650 rows=182454 loops=1)
+                      Buffers: shared hit=1817
+                      ->  ProjectSet  (cost=0.00..0.09 rows=14 width=32) (actual time=0.001..0.008 rows=14 loops=1)
+                            ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.001 rows=1 loops=1)
+                      ->  Index Only Scan using patient_grams_pkey on patient_grams g  (cost=0.56..18.38 rows=291 width=39) (actual time=0.012..1.270 rows=13032 loops=14)
+                            Index Cond: ((practice_id = 'pr_bench_100k'::text) AND (gram = (unnest('{gJuTuCud8Sj0wdFg,SMmeeCaFzhR2kp_o,aNubXuG3vJH6ttjT,nzuo2mERAKdmThLk,zLlth34aigoxj3Ox,Qzkwk5xlO6l_XX0E,hCNGIlQcZ2Uk3Jgm,Gef2CyC01jbVasso,-hwUlhZIZl9HRNJ2,G_b8217CGMWsC3N-,CdBU6-QdfTaemLVJ,aqkXRdBQ3Z77ZlK3,K6i93IlXqE7BKE81,D4N4S2HAVlF16RNE}'::text[]))))
+                            Heap Fetches: 0
+                            Buffers: shared hit=1817
+  InitPlan 4
+    ->  CTE Scan on ctx ctx_1  (cost=0.00..0.02 rows=1 width=32) (actual time=0.040..0.042 rows=1 loops=1)
+          Buffers: shared hit=4
+  InitPlan 7
+    ->  Aggregate  (cost=6982.81..6982.82 rows=1 width=32) (actual time=141.136..141.140 rows=1 loops=1)
+          Buffers: shared hit=2117
+          ->  Nested Loop  (cost=222.33..1805.41 rows=200 width=270) (actual time=140.534..140.847 rows=50 loops=1)
+                Buffers: shared hit=2017
+                ->  HashAggregate  (cost=221.91..224.41 rows=200 width=64) (actual time=140.508..140.524 rows=50 loops=1)
+                      Group Key: h.patient_id
+                      Batches: 1  Memory Usage: 96kB
+                      Buffers: shared hit=1817
+                      ->  Hash Join  (cost=121.90..214.28 rows=1018 width=73) (actual time=134.392..140.373 rows=76 loops=1)
+                            Hash Cond: (h.patient_id = c_1.patient_id)
+                            Buffers: shared hit=1817
+                            ->  CTE Scan on hits h  (cost=0.00..81.46 rows=4073 width=73) (actual time=89.437..91.771 rows=53918 loops=1)
+                                  Buffers: shared hit=1817
+                            ->  Hash  (cost=121.28..121.28 rows=50 width=32) (actual time=44.899..44.901 rows=50 loops=1)
+                                  Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                  ->  Subquery Scan on c_1  (cost=120.65..121.28 rows=50 width=32) (actual time=44.879..44.889 rows=50 loops=1)
+                                        ->  Limit  (cost=120.65..120.78 rows=50 width=37) (actual time=44.878..44.884 rows=50 loops=1)
+                                              ->  Sort  (cost=120.65..121.15 rows=200 width=37) (actual time=44.876..44.879 rows=50 loops=1)
+                                                    Sort Key: (bool_or(hits.is_full)) DESC, (max(hits.shared)) DESC
+                                                    Sort Method: top-N heapsort  Memory: 30kB
+                                                    ->  HashAggregate  (cost=112.01..114.01 rows=200 width=37) (actual time=34.403..40.720 rows=44451 loops=1)
+                                                          Group Key: hits.patient_id
+                                                          Batches: 1  Memory Usage: 5665kB
+                                                          ->  CTE Scan on hits  (cost=0.00..81.46 rows=4073 width=37) (actual time=0.000..20.815 rows=53918 loops=1)
+                ->  Index Scan using patients_pkey on patients p_1  (cost=0.42..7.89 rows=1 width=238) (actual time=0.006..0.006 rows=1 loops=50)
+                      Index Cond: (id = h.patient_id)
+                      Buffers: shared hit=200
+          SubPlan 5
+            ->  Aggregate  (cost=17.70..17.71 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=50)
+                  Buffers: shared hit=50
+                  ->  Nested Loop  (cost=4.31..17.70 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=50)
+                        Buffers: shared hit=50
+                        ->  Bitmap Heap Scan on appointments a  (cost=4.16..9.51 rows=1 width=40) (actual time=0.001..0.001 rows=0 loops=50)
+                              Recheck Cond: (patient_id = p_1.id)
+                              Filter: (clinician_id = 'cl_bench_100k'::text)
+                              Buffers: shared hit=50
+                              ->  Bitmap Index Scan on appointments_patient_idx  (cost=0.00..4.16 rows=2 width=0) (actual time=0.001..0.001 rows=0 loops=50)
+                                    Index Cond: (patient_id = p_1.id)
+                                    Buffers: shared hit=50
+                        ->  Index Scan using practices_pkey on practices pr  (cost=0.15..8.18 rows=1 width=64) (never executed)
+                              Index Cond: (id = a.practice_id)
+                              Filter: (((a.starts_at AT TIME ZONE timezone))::date = ((now() AT TIME ZONE timezone))::date)
+          SubPlan 6
+            ->  Index Scan using recents_pkey on recents r  (cost=0.15..8.17 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=50)
+                  Index Cond: ((clinician_id = 'cl_bench_100k'::text) AND (kind = 'patient'::text) AND (ref_id = p_1.id))
+                  Buffers: shared hit=50
+  InitPlan 12
+    ->  Aggregate  (cost=228.52..228.53 rows=1 width=32) (actual time=0.367..0.371 rows=1 loops=1)
+          Buffers: shared hit=14
+          ->  Subquery Scan on reg  (cost=29.86..228.46 rows=22 width=280) (actual time=0.179..0.344 rows=12 loops=1)
+                Buffers: shared hit=14
+                ->  GroupAggregate  (cost=29.86..228.24 rows=22 width=328) (actual time=0.174..0.336 rows=12 loops=1)
+                      Group Key: e.id
+                      Buffers: shared hit=14
+                      InitPlan 11
+                        ->  CTE Scan on ctx ctx_2  (cost=0.00..0.02 rows=1 width=0) (actual time=0.001..0.001 rows=1 loops=1)
+                      ->  Sort  (cost=29.84..29.89 rows=22 width=416) (actual time=0.123..0.125 rows=12 loops=1)
+                            Sort Key: e.id
+                            Sort Method: quicksort  Memory: 29kB
+                            Buffers: shared hit=2
+                            ->  Result  (cost=15.83..29.35 rows=22 width=416) (actual time=0.104..0.111 rows=12 loops=1)
+                                  One-Time Filter: (InitPlan 11).col1
+                                  Buffers: shared hit=2
+                                  ->  Hash Join  (cost=15.83..29.35 rows=22 width=416) (actual time=0.101..0.107 rows=12 loops=1)
+                                        Hash Cond: (e.id = t.entry_id)
+                                        Buffers: shared hit=2
+                                        ->  Seq Scan on registry_entries e  (cost=0.00..12.20 rows=220 width=288) (actual time=0.007..0.008 rows=31 loops=1)
+                                              Buffers: shared hit=1
+                                        ->  Hash  (cost=15.55..15.55 rows=22 width=160) (actual time=0.084..0.084 rows=12 loops=1)
+                                              Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                              Buffers: shared hit=1
+                                              ->  Seq Scan on registry_terms t  (cost=0.00..15.55 rows=22 width=160) (actual time=0.011..0.081 rows=12 loops=1)
+                                                    Filter: ((tris && '{"  j"," ja",jam,ame,mes,"es ","  s"," sm",smi,mit,ith}'::text[]) OR (norm = 'james smith'::text))
+                                                    Rows Removed by Filter: 19
+                                                    Buffers: shared hit=1
+                      SubPlan 10
+                        ->  Index Scan using recents_pkey on recents r_1  (cost=0.15..8.17 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=12)
+                              Index Cond: ((clinician_id = 'cl_bench_100k'::text) AND (kind = e.kind) AND (ref_id = e.key))
+                              Buffers: shared hit=12
+                      SubPlan 8
+                        ->  HashSetOp Intersect  (cost=0.00..0.51 rows=10 width=36) (actual time=0.010..0.010 rows=1 loops=12)
+                              ->  Append  (cost=0.00..0.45 rows=21 width=36) (actual time=0.001..0.006 rows=26 loops=12)
+                                    ->  Subquery Scan on "*SELECT* 1"  (cost=0.00..0.17 rows=10 width=36) (actual time=0.001..0.003 rows=15 loops=12)
+                                          ->  ProjectSet  (cost=0.00..0.07 rows=10 width=32) (actual time=0.000..0.001 rows=15 loops=12)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=12)
+                                    ->  Subquery Scan on "*SELECT* 2"  (cost=0.00..0.18 rows=11 width=36) (actual time=0.000..0.002 rows=11 loops=12)
+                                          ->  ProjectSet  (cost=0.00..0.07 rows=11 width=32) (actual time=0.000..0.001 rows=11 loops=12)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=12)
+                      SubPlan 9
+                        ->  HashSetOp Intersect  (cost=0.00..0.31 rows=2 width=36) (actual time=0.002..0.002 rows=0 loops=12)
+                              ->  Append  (cost=0.00..0.28 rows=12 width=36) (actual time=0.000..0.002 rows=4 loops=12)
+                                    ->  Subquery Scan on "*SELECT* 2_1"  (cost=0.00..0.05 rows=2 width=36) (actual time=0.000..0.001 rows=2 loops=12)
+                                          ->  ProjectSet  (cost=0.00..0.03 rows=2 width=32) (actual time=0.000..0.000 rows=2 loops=12)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=12)
+                                    ->  Subquery Scan on "*SELECT* 1_1"  (cost=0.00..0.17 rows=10 width=36) (actual time=0.000..0.001 rows=2 loops=12)
+                                          ->  ProjectSet  (cost=0.00..0.07 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=12)
+                                                ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=12)
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.703 ms
+Execution Time: 142.031 ms
