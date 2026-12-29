@@ -232,24 +232,8 @@ export function attack(dump: Dump, model: NameModel, opts: AttackOpts): Guess[] 
   };
 
   const fullOracle = !!opts.oracle && !opts.oracle.names;
-  if (opts.oracle) {
-    const { scope, cfg, names } = opts.oracle;
-    const put = (m: Map<string, number>, kind: GramKind, gram: string) => {
-      const id = internIds.get(hashGram(scope, kind, gram, cfg.bits));
-      if (id !== undefined) m.set(gram, id);
-    };
-    if (names) {
-      for (const [f, l] of names) {
-        if (use.has("tri")) for (const g of nameTris(f, l)) put(mTri, "tri", g);
-        if (use.has("word")) for (const t of [f, l]) put(mWord, "word", t);
-        if (use.has("full")) put(mFull, "full", `${f} ${l}`);
-      }
-    } else {
-      if (use.has("tri")) for (const d of [F, L]) for (const ts of d.tris) for (const g of ts) put(mTri, "tri", g);
-      if (use.has("word")) for (const d of [F, L]) for (const n of d.names) put(mWord, "word", n);
-      if (use.has("full")) for (const [pair] of topPairs(20000)) put(mFull, "full", pair);
-    }
-  } else {
+  if (!fullOracle) {
+    // Passive frequency analysis (the chosen-plaintext attacker starts here too).
     if (use.has("word")) [mWord, mTri] = wordSignatureAttack();
     if (use.has("tri") && !mTri.size) {
       // Expected trigram counts: an attacker-side sample drawn from the public lists.
@@ -265,6 +249,27 @@ export function attack(dump: Dump, model: NameModel, opts: AttackOpts): Guess[] 
     if (use.has("full")) {
       const repeats = [...observed.full.values()].filter((c) => c >= 2).length;
       if (repeats) mFull = rankAlign(observed.full, new Map(topPairs(repeats * 2)), 2);
+    }
+  }
+  if (opts.oracle) {
+    // Known grams override whatever frequency analysis guessed for them.
+    const { scope, cfg, names } = opts.oracle;
+    const put = (m: Map<string, number>, kind: GramKind, gram: string) => {
+      const id = internIds.get(hashGram(scope, kind, gram, cfg.bits));
+      if (id === undefined) return;
+      for (const [g, h] of m) if (h === id && cfg.bits >= 32) m.delete(g);
+      m.set(gram, id);
+    };
+    if (names) {
+      for (const [f, l] of names) {
+        if (use.has("tri")) for (const g of nameTris(f, l)) put(mTri, "tri", g);
+        if (use.has("word")) for (const t of [f, l]) put(mWord, "word", t);
+        if (use.has("full")) put(mFull, "full", `${f} ${l}`);
+      }
+    } else {
+      if (use.has("tri")) for (const d of [F, L]) for (const ts of d.tris) for (const g of ts) put(mTri, "tri", g);
+      if (use.has("word")) for (const d of [F, L]) for (const n of d.names) put(mWord, "word", n);
+      if (use.has("full")) for (const [pair] of topPairs(20000)) put(mFull, "full", pair);
     }
   }
   if (!use.has("tri")) mTri = new Map();
@@ -305,22 +310,31 @@ export function attack(dump: Dump, model: NameModel, opts: AttackOpts): Guess[] 
       ws.forEach((w, i) => i < toks.length && assign.set(w, toks[i]));
     }
     let triLabel = new Map<number, string>();
-    for (let it = 0; it < 4; it++) {
-      // Label tri hashes by votes from assigned words.
+    for (let it = 0; it < 6; it++) {
+      // Label tri hashes: for each tri hash, the trigram most over-represented (vs its base
+      // rate) among the tokens currently assigned to the words whose signature holds it.
+      const base = new Map<string, number>();
+      for (const t of assign.values()) for (const g of tokTris.get(t)!) base.set(g, (base.get(g) ?? 0) + 1);
+      const words = assign.size || 1;
       const votes = new Map<number, Map<string, number>>();
+      const nWords = new Map<number, number>();
       for (const [w, t] of assign) {
-        const weight = Math.log(1 + holders.get(w)!.length);
         for (const h of sig.get(w)!) {
+          nWords.set(h, (nWords.get(h) ?? 0) + 1);
           let v = votes.get(h);
           if (!v) votes.set(h, (v = new Map()));
-          for (const g of tokTris.get(t)!) v.set(g, (v.get(g) ?? 0) + weight);
+          for (const g of tokTris.get(t)!) v.set(g, (v.get(g) ?? 0) + 1);
         }
       }
       triLabel = new Map();
       for (const [h, v] of votes) {
+        const n = nWords.get(h)!;
         let bg = "";
-        let bc = -1;
-        for (const [g, c] of v) if (c > bc) [bg, bc] = [g, c];
+        let bc = -Infinity;
+        for (const [g, c] of v) {
+          const sc = c / n - base.get(g)! / words;
+          if (sc > bc) [bg, bc] = [g, sc];
+        }
         triLabel.set(h, bg);
       }
       // Re-assign each word to the token of the same length whose trigrams best match the labels.

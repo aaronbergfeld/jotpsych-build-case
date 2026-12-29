@@ -12,14 +12,15 @@ import {
   truncateDigest,
   verifyMatches,
   type IndexConfig,
+  type PatientIdentity,
 } from "./blind-index";
 import { rng } from "../../evals/attack/names";
 
 const V1 = INDEX_FORMATS.v1;
 const V2 = INDEX_FORMATS.v2;
 
-const maya = { firstName: "Maya", lastName: "Thompson", preferredName: null, mrn: "4821307" };
-const kate = { firstName: "Katherine", lastName: "O'Brien", preferredName: "Kate", mrn: "4821388" };
+const maya: PatientIdentity = { firstName: "Maya", lastName: "Thompson", preferredName: null, mrn: "4821307" };
+const kate: PatientIdentity = { firstName: "Katherine", lastName: "O'Brien", preferredName: "Kate", mrn: "4821388" };
 
 /** Share of the query's trigrams found in the target (what the ranker calls coverage). */
 function coverage(query: string, target: string) {
@@ -160,7 +161,7 @@ describe("index formats", () => {
 
 describe("verifyMatches", () => {
   /** What the v1 SQL computes from 96-bit hashes, per field. */
-  function v1Counts(p: typeof kate, query: string) {
+  function v1Counts(p: PatientIdentity, query: string) {
     const rows = indexRows("practice-a", p, V1);
     const q = new Set(queryGrams("practice-a", query, V1).grams);
     const counts = gramCounts(rows);
