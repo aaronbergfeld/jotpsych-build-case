@@ -170,7 +170,7 @@ async function main() {
   writeFileSync(
     `${here}/results/strength-sweep.json`,
     JSON.stringify(
-      { at: new Date().toISOString(), costWrong: COST_WRONG, holdoutFloor, before, shipped, best, dangerous: { before: dangerList(before), shipped: dangerList(shipped), best: best ? dangerList(best) : [] }, feasibleTop: feasible.slice(0, 20), all: results },
+      { at: new Date().toISOString(), costWrong: COST_WRONG, holdoutFloor, before, shipped, best, dangerous: { before: dangerList(before), shipped: dangerList(shipped), best: best ? dangerList(best) : [] }, feasibleTop: feasible.slice(0, 20), uniform: results.filter((r) => !r.perKind) },
       null,
       2,
     ) + "\n",

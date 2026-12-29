@@ -1,0 +1,542 @@
+{
+  "label": "holdout-strength-guard",
+  "at": "2026-12-29T18:43:34.120Z",
+  "n": 33,
+  "overall": {
+    "n": 33,
+    "top1": 17,
+    "top3": 17
+  },
+  "byCategory": {
+    "ambiguous-word": {
+      "n": 8,
+      "top1": 6,
+      "top3": 6
+    },
+    "near-dup": {
+      "n": 11,
+      "top1": 9,
+      "top3": 9
+    },
+    "prefix": {
+      "n": 7,
+      "top1": 2,
+      "top3": 2
+    },
+    "request": {
+      "n": 3,
+      "top1": 0,
+      "top3": 0
+    },
+    "question": {
+      "n": 4,
+      "top1": 0,
+      "top3": 0
+    }
+  },
+  "latency": {
+    "medianMs": 26.7,
+    "p95Ms": 33.9
+  },
+  "strength": {
+    "strong": 16,
+    "strongWrong": 1,
+    "weak": 17,
+    "weakTop1": 2
+  },
+  "outcomes": [
+    {
+      "q": "chart",
+      "category": "ambiguous-word",
+      "clinician": "cl_lee",
+      "expect": "patients",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "patients",
+        "upload_prior_notes",
+        "templates"
+      ],
+      "strength": "strong",
+      "serverMs": 31.2
+    },
+    {
+      "q": "team",
+      "category": "ambiguous-word",
+      "clinician": "cl_owens",
+      "expect": "team",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "team",
+        "invite_team_member",
+        "pt_025"
+      ],
+      "strength": "weak",
+      "serverMs": 24.8
+    },
+    {
+      "q": "notes",
+      "category": "ambiguous-word",
+      "clinician": "cl_rivera",
+      "expect": "notes",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "notes",
+        "templates",
+        "upload_prior_notes"
+      ],
+      "strength": "strong",
+      "serverMs": 22.3
+    },
+    {
+      "q": "forms",
+      "category": "ambiguous-word",
+      "clinician": "cl_lee",
+      "expect": "forms_library",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "forms_library",
+        "send_form",
+        "templates"
+      ],
+      "strength": "strong",
+      "serverMs": 23.4
+    },
+    {
+      "q": "billing",
+      "category": "ambiguous-word",
+      "clinician": "cl_rivera",
+      "expect": "billing",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "billing"
+      ],
+      "strength": "strong",
+      "serverMs": 47.2
+    },
+    {
+      "q": "schedule",
+      "category": "ambiguous-word",
+      "clinician": "cl_lee",
+      "expect": "schedule",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "schedule",
+        "schedule_appointment",
+        "pt_039"
+      ],
+      "strength": "strong",
+      "serverMs": 28.8
+    },
+    {
+      "q": "settings",
+      "category": "ambiguous-word",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "profile",
+        "practice_settings",
+        "payer_settings"
+      ],
+      "strength": "weak",
+      "serverMs": 24.6
+    },
+    {
+      "q": "report",
+      "category": "ambiguous-word",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "analytics"
+      ],
+      "strength": "strong",
+      "serverMs": 29.5
+    },
+    {
+      "q": "maia",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "pt_002",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_002",
+        "pt_001",
+        "pt_020"
+      ],
+      "strength": "strong",
+      "serverMs": 23.6
+    },
+    {
+      "q": "maya t",
+      "category": "near-dup",
+      "clinician": "cl_lee",
+      "expect": "pt_001",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_001"
+      ],
+      "strength": "strong",
+      "serverMs": 25.7
+    },
+    {
+      "q": "sam",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_031",
+        "pt_032",
+        "pt_029"
+      ],
+      "strength": "weak",
+      "serverMs": 22.8
+    },
+    {
+      "q": "sam ortiz",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "pt_031",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_031",
+        "pt_032"
+      ],
+      "strength": "strong",
+      "serverMs": 25.4
+    },
+    {
+      "q": "sam ortega",
+      "category": "near-dup",
+      "clinician": "cl_lee",
+      "expect": "pt_032",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_032",
+        "pt_031"
+      ],
+      "strength": "strong",
+      "serverMs": 24.9
+    },
+    {
+      "q": "liz",
+      "category": "near-dup",
+      "clinician": "cl_lee",
+      "expect": "pt_003",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_003",
+        "send_form",
+        "patients"
+      ],
+      "strength": "strong",
+      "serverMs": 20.3
+    },
+    {
+      "q": "liv",
+      "category": "near-dup",
+      "clinician": "cl_lee",
+      "expect": "pt_035",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_035",
+        "pt_003",
+        "send_form"
+      ],
+      "strength": "strong",
+      "serverMs": 26
+    },
+    {
+      "q": "jon smith",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_009",
+        "pt_010",
+        "pt_011"
+      ],
+      "strength": "weak",
+      "serverMs": 28.9
+    },
+    {
+      "q": "marcos",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "pt_020",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_020",
+        "pt_019",
+        "pt_018"
+      ],
+      "strength": "strong",
+      "serverMs": 25.8
+    },
+    {
+      "q": "danielle",
+      "category": "near-dup",
+      "clinician": "cl_lee",
+      "expect": "pt_024",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_024",
+        "pt_023"
+      ],
+      "strength": "strong",
+      "serverMs": 23.7
+    },
+    {
+      "q": "chen",
+      "category": "near-dup",
+      "clinician": "cl_rivera",
+      "expect": "pt_003",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_003",
+        "pt_004",
+        "pt_017"
+      ],
+      "strength": "strong",
+      "serverMs": 25.2
+    },
+    {
+      "q": "ma",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_001",
+        "pt_020",
+        "pt_002"
+      ],
+      "strength": "weak",
+      "serverMs": 26.7
+    },
+    {
+      "q": "jo",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_012",
+        "pt_010",
+        "pt_009"
+      ],
+      "strength": "weak",
+      "serverMs": 19.9
+    },
+    {
+      "q": "dan",
+      "category": "prefix",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_024",
+        "pt_023",
+        "schedule"
+      ],
+      "strength": "weak",
+      "serverMs": 27.3
+    },
+    {
+      "q": "rob",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_012",
+        "pt_013",
+        "patients"
+      ],
+      "strength": "weak",
+      "serverMs": 28.3
+    },
+    {
+      "q": "thom",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_001",
+        "pt_026",
+        "pt_025"
+      ],
+      "strength": "weak",
+      "serverMs": 25.2
+    },
+    {
+      "q": "will",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "pt_014",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_014",
+        "pt_020",
+        "pt_019"
+      ],
+      "strength": "strong",
+      "serverMs": 27.6
+    },
+    {
+      "q": "priya",
+      "category": "prefix",
+      "clinician": "cl_rivera",
+      "expect": "pt_021",
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "got": [
+        "pt_021",
+        "pt_022",
+        "upload_prior_notes"
+      ],
+      "strength": "weak",
+      "serverMs": 26.7
+    },
+    {
+      "q": "send phq9 to maya",
+      "category": "request",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 28.7
+    },
+    {
+      "q": "schedule maia for tuesday",
+      "category": "request",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 30.8
+    },
+    {
+      "q": "refill sam ortiz sertraline",
+      "category": "request",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [
+        "pt_031"
+      ],
+      "strength": "weak",
+      "serverMs": 33.1
+    },
+    {
+      "q": "how do i change my password",
+      "category": "question",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 33.9
+    },
+    {
+      "q": "where are my unsigned notes?",
+      "category": "question",
+      "clinician": "cl_rivera",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 28.7
+    },
+    {
+      "q": "can i bill for a no show",
+      "category": "question",
+      "clinician": "cl_owens",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 33.6
+    },
+    {
+      "q": "what time is liz today",
+      "category": "question",
+      "clinician": "cl_lee",
+      "expect": "ask",
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "got": [],
+      "strength": "weak",
+      "serverMs": 27.5
+    }
+  ]
+}
