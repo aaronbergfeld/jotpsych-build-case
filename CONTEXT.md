@@ -20,6 +20,10 @@ _Avoid_: power user, active practice
 The single store of everything Search can return. In V1 that is patients, pages, and actions.
 _Avoid_: catalog, database, search table
 
+**Index key version**:
+Which key a practice's patient index is hashed with. Search reads only the current version. While a key rotation runs, writes also go to the next version, so it's complete before search switches to it.
+_Avoid_: key generation, epoch
+
 **Page**:
 A place in the product a clinician can open, such as the Patients list or a settings screen.
 _Avoid_: surface, screen, route, section
