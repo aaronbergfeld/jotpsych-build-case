@@ -87,7 +87,29 @@ interface CtxRow {
   plan: Plan;
 }
 
-export async function search(params: SearchParams): Promise<SearchResponse> {
+/** A SQL statement with $1..$n placeholders and its parameter values. */
+export interface SqlStatement {
+  text: string;
+  values: unknown[];
+}
+
+/** Runs one statement and returns its rows. Injectable so the benchmark can run the real SQL on plain Postgres. */
+export type QueryFn = (text: string, values: unknown[]) => Promise<Record<string, unknown>[]>;
+
+const neonQuery: QueryFn = (text, values) => sql.query(text, values) as Promise<Record<string, unknown>[]>;
+
+/** Tagged template -> parameterized statement (same placeholder numbering as the Neon tag). */
+function stmt(strings: TemplateStringsArray, ...values: unknown[]): SqlStatement {
+  let text = strings[0];
+  for (let i = 1; i < strings.length; i++) text += `$${i}${strings[i]}`;
+  return { text, values };
+}
+
+export interface SearchDeps {
+  query?: QueryFn;
+}
+
+export async function search(params: SearchParams, deps: SearchDeps = {}): Promise<SearchResponse> {
   const started = performance.now();
   const q = queryGrams(params.practiceId, params.query);
   if (!q.grams.length) {
@@ -98,61 +120,12 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
   const rq = registryQuery(params.query);
 
   const dbStart = performance.now();
-  // One statement, one round trip: clinician gate context, patient candidates from the blind
-  // index, and page/action candidates from the registry come back as one row of JSON.
-  const [row] = (await sql`
-    with ctx as (
-      select c.id, c.practice_id, c.role, c.permissions, c.flags || p.flags as flags, p.plan
-      from clinicians c join practices p on p.id = c.practice_id
-      where c.id = ${params.clinicianId} and c.practice_id = ${params.practiceId}
-    ),
-    q(gram) as (select unnest(${q.grams}::text[])),
-    hits as (
-      select g.patient_id, g.field,
-             (count(*) filter (where g.kind = 'tri'))::int  as shared,
-             (count(*) filter (where g.kind = 'word'))::int as words,
-             bool_or(g.kind = 'full')                     as is_full
-      from patient_grams g join q on q.gram = g.gram
-      where g.practice_id = ${params.practiceId}
-        and exists (select 1 from ctx)
-      group by g.patient_id, g.field
-    ),
-    cand as (
-      select patient_id from hits group by patient_id
-      order by bool_or(is_full) desc, max(shared) desc limit ${CANDIDATE_LIMIT}
-    ),
-    pat as (
-      select p.id, p.enc, p.gram_counts,
-             (select json_agg(json_build_object('field', h.field, 'shared', h.shared, 'words', h.words, 'full', h.is_full))
-                from hits h where h.patient_id = p.id) as matches,
-             (select min(a.starts_at) from appointments a join practices pr on pr.id = a.practice_id
-                where a.patient_id = p.id and a.clinician_id = ${params.clinicianId}
-                  and (a.starts_at at time zone pr.timezone)::date = (now() at time zone pr.timezone)::date) as today_at,
-             (select r.last_opened_at from recents r
-                where r.clinician_id = ${params.clinicianId} and r.kind = 'patient' and r.ref_id = p.id) as last_opened_at
-      from cand join patients p on p.id = cand.patient_id
-    ),
-    term_hits as (
-      select t.entry_id as id, t.field, cardinality(t.tris) as total,
-             cardinality(array(select unnest(t.tris) intersect select unnest(${rq.tris}::text[]))) as shared,
-             cardinality(array(select unnest(t.toks) intersect select unnest(${rq.tokens}::text[]))) as words,
-             t.norm = ${rq.norm} as is_full
-      from registry_terms t
-      where (t.tris && ${rq.tris}::text[] or t.norm = ${rq.norm})
-        and exists (select 1 from ctx)
-    ),
-    reg as (
-      select e.key, e.kind, e.label, e.description, e.href, e.gate_permission, e.gate_plan, e.gate_flag,
-             json_agg(json_build_object('field', h.field, 'shared', h.shared, 'total', h.total, 'words', h.words, 'full', h.is_full)) as matches,
-             (select r.last_opened_at from recents r
-                where r.clinician_id = ${params.clinicianId} and r.kind = e.kind and r.ref_id = e.key) as last_opened_at
-      from term_hits h join registry_entries e on e.id = h.id
-      group by e.id
-    )
-    select (select row_to_json(ctx) from ctx) as ctx,
-           coalesce((select json_agg(pat) from pat), '[]'::json) as patients,
-           coalesce((select json_agg(reg) from reg), '[]'::json) as registry
-  `) as { ctx: CtxRow | null; patients: PatientRow[]; registry: RegistryRow[] }[];
+  const statement = searchStatement(params, q.grams, rq);
+  const [row] = (await (deps.query ?? neonQuery)(statement.text, statement.values)) as unknown as {
+    ctx: CtxRow | null;
+    patients: PatientRow[];
+    registry: RegistryRow[];
+  }[];
   const dbMs = performance.now() - dbStart;
   const rows = row?.patients ?? [];
 
@@ -238,6 +211,72 @@ export async function search(params: SearchParams): Promise<SearchResponse> {
     serverMs: round(performance.now() - started),
     dbMs: round(dbMs),
   };
+}
+
+/**
+ * The search statement. One statement, one round trip: clinician gate context, patient
+ * candidates from the blind index, and page/action candidates from the registry come back
+ * as one row of JSON. Exported so the scale benchmark (bench/) runs exactly this SQL.
+ */
+export function searchStatement(
+  params: Pick<SearchParams, "practiceId" | "clinicianId">,
+  grams: string[],
+  rq: ReturnType<typeof registryQuery>,
+): SqlStatement {
+  const q = { grams };
+  return stmt`
+    with ctx as (
+      select c.id, c.practice_id, c.role, c.permissions, c.flags || p.flags as flags, p.plan
+      from clinicians c join practices p on p.id = c.practice_id
+      where c.id = ${params.clinicianId} and c.practice_id = ${params.practiceId}
+    ),
+    q(gram) as (select unnest(${q.grams}::text[])),
+    hits as (
+      select g.patient_id, g.field,
+             (count(*) filter (where g.kind = 'tri'))::int  as shared,
+             (count(*) filter (where g.kind = 'word'))::int as words,
+             bool_or(g.kind = 'full')                     as is_full
+      from patient_grams g join q on q.gram = g.gram
+      where g.practice_id = ${params.practiceId}
+        and exists (select 1 from ctx)
+      group by g.patient_id, g.field
+    ),
+    cand as (
+      select patient_id from hits group by patient_id
+      order by bool_or(is_full) desc, max(shared) desc limit ${CANDIDATE_LIMIT}
+    ),
+    pat as (
+      select p.id, p.enc, p.gram_counts,
+             (select json_agg(json_build_object('field', h.field, 'shared', h.shared, 'words', h.words, 'full', h.is_full))
+                from hits h where h.patient_id = p.id) as matches,
+             (select min(a.starts_at) from appointments a join practices pr on pr.id = a.practice_id
+                where a.patient_id = p.id and a.clinician_id = ${params.clinicianId}
+                  and (a.starts_at at time zone pr.timezone)::date = (now() at time zone pr.timezone)::date) as today_at,
+             (select r.last_opened_at from recents r
+                where r.clinician_id = ${params.clinicianId} and r.kind = 'patient' and r.ref_id = p.id) as last_opened_at
+      from cand join patients p on p.id = cand.patient_id
+    ),
+    term_hits as (
+      select t.entry_id as id, t.field, cardinality(t.tris) as total,
+             cardinality(array(select unnest(t.tris) intersect select unnest(${rq.tris}::text[]))) as shared,
+             cardinality(array(select unnest(t.toks) intersect select unnest(${rq.tokens}::text[]))) as words,
+             t.norm = ${rq.norm} as is_full
+      from registry_terms t
+      where (t.tris && ${rq.tris}::text[] or t.norm = ${rq.norm})
+        and exists (select 1 from ctx)
+    ),
+    reg as (
+      select e.key, e.kind, e.label, e.description, e.href, e.gate_permission, e.gate_plan, e.gate_flag,
+             json_agg(json_build_object('field', h.field, 'shared', h.shared, 'total', h.total, 'words', h.words, 'full', h.is_full)) as matches,
+             (select r.last_opened_at from recents r
+                where r.clinician_id = ${params.clinicianId} and r.kind = e.kind and r.ref_id = e.key) as last_opened_at
+      from term_hits h join registry_entries e on e.id = h.id
+      group by e.id
+    )
+    select (select row_to_json(ctx) from ctx) as ctx,
+           coalesce((select json_agg(pat) from pat), '[]'::json) as patients,
+           coalesce((select json_agg(reg) from reg), '[]'::json) as registry
+  `;
 }
 
 function round(n: number) {
