@@ -14,8 +14,9 @@ const SOURCE_STYLE: Record<ValueSource, { label: string; cls: string }> = {
 
 function SourceChip({ source, quote, reason }: { source: ValueSource | null; quote?: string; reason?: string }) {
   if (!source) return <span className="text-xs text-zinc-400">not filled</span>;
-  const s = SOURCE_STYLE[source];
-  const detail = source === "typed" && quote ? `“${quote}”` : reason;
+  // A typed value without a quote is a patient the clinician picked from "not sure" options.
+  const s = source === "typed" && !quote ? { ...SOURCE_STYLE.typed, label: "you picked" } : SOURCE_STYLE[source];
+  const detail = source === "typed" ? (quote ? `“${quote}”` : undefined) : reason;
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${s.cls}`}>{s.label}</span>
@@ -108,7 +109,7 @@ function Card({ card, practiceId, clinicianId }: { card: ActionCard; practiceId:
             <SourceChip source={card.patient?.source ?? null} quote={card.patient?.quote} reason={card.patient?.reason} />
           </Row>
         )}
-        {card.patient?.reason && card.patient.source === "typed" && (
+        {card.patient?.reason && card.patient.quote && (
           <p className="px-3 py-1.5 text-xs text-zinc-500">Why this patient: {card.patient.reason}</p>
         )}
         {card.values.map((v) => (

@@ -65,7 +65,14 @@ export function useAsk(practiceId: string, clinicianId: string, onOpen: (r: Sear
   const onEnter = useCallback(
     (ctx: EnterContext): boolean => {
       const d = decideEnter({ query: ctx.query, response: ctx.response, selected: ctx.selected });
-      if (d.do !== "ask") return false;
+      if (d.do !== "ask") {
+        // Opening a result directly: drop any earlier Jot reply so it doesn't look current.
+        if (d.do === "open") {
+          inflight.current?.abort();
+          set({ status: "idle" });
+        }
+        return false;
+      }
       logAsk({ practiceId, clinicianId }, ctx.query, d.via);
       void ask(ctx.query.trim());
       return true;
