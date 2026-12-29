@@ -64,6 +64,15 @@ function scopeKey(scope: string): Buffer {
   return key;
 }
 
+/**
+ * A key for another purpose (e.g. "events:query"), derived from the same secret but in a
+ * separate namespace from the per-practice gram keys, so its hashes can never be joined
+ * against patient_grams.
+ */
+export function purposeKey(purpose: string): Buffer {
+  return createHmac("sha256", masterKey()).update(`purpose:${purpose}`).digest();
+}
+
 /** Keyed hash of one plaintext gram, 96 bits, base64url. */
 export function hashGram(scope: string, kind: GramKind, gram: string): string {
   return createHmac("sha256", scopeKey(scope))
