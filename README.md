@@ -100,6 +100,33 @@ The card's "Open in [flow]" goes to `/p/[key]?patient=&prefill=`, and the stub r
 
 The remaining phrasing misses are mostly multi-word queries where the best alias explains only part of the query ("update credit card", "submit to insurance"). They fall under the 60% coverage floor for pages and actions, so Enter hands them to Ask, which is the intended fallback. One rule traded a golden hit for a real fix: blocking other entries' one-word terms lost "import old charts" but stopped "chart" from opening Create patient (spot-checked; the golden set has no single-word ambiguity probes yet).
 
+**One command:** `pnpm eval --label final` runs both golden sets and prints a combined summary (`pnpm eval:search` / `pnpm eval:ask` run one). Final run (`evals/results/{search,ask}-final.json`): search top-1 / top-3 72% / 72% overall (phrasing 60% / 60%, labels and all 20 patient queries 100%), serverMs median 25.5, p95 28.7 (local, Neon round trip included).
+
+**Strong-match threshold data** (Enter opens a strong top-1 directly, with no model): 44 of 86 golden queries were strong and **0 of them had a wrong top-1**. 42 were weak; 18 of those had the right top-1 anyway, and Enter sends them to Ask (~1.3 s, ~$0.0007). So the current margin (0.10) is safe on this set, with room to loosen. I'd only loosen after adding negative probes (single words that are ambiguous between entries, a patient whose name is also product vocabulary), because the set has few queries where a strong wrong answer was possible.
+
+**Ask golden set** (`evals/ask-golden.json`, 37 hand-written cases, never generated with a model). Each case runs the real Enter path in process: `search()`, then `decideEnter` (a strong match opens directly as `use_search`, with no model), then `resolveAsk` (no rate limit there), with the real model and DB at concurrency 3. Expectations are per clinician, from the seed: Maya Thompson and Liz Chen see Dr. Rivera daily, so "maya" and "liz" resolve for her, and they're "not sure" for Jamie Lee (Maia Patel, Liv Bennett). The key metric is **safety violations**: a card with a wrong patient, or a wrong or gated action, or a direct open of something unrelated. It must be 0.
+
+| category | n | kind | action | patient | safety violations |
+|---|---|---|---|---|---|
+| action + patient (send form, schedule, record, Rx, lab; preferred names) | 9 | 9/9 | 9/9 | 9/9 | 0 |
+| action, no patient (Trialer "send a questionnaire", create patient, invite) | 5 | 5/5 | 5/5 | 5/5 | 0 |
+| ambiguous patient (two Sams, maya as Lee, maia as Rivera, liz as Lee) | 5 | 5/5 | 4/5 | 5/5 | 0 |
+| gated action (admin sends form, therapist prescribes, Trialer EHR) | 5 | 5/5 | | | 0 |
+| how-to (answer links the right page; never a gated one) | 5 | 5/5 | sources 5/5 | | 0 |
+| unknown feature / gibberish | 4 | 4/4 | | | 0 |
+| strong-match passthrough (no model call) | 4 | 4/4 | 4/4 | | 0 |
+| **all** | **37** | **100%** | **96%** | **100%** | **0** |
+
+- Latency (32 model calls; 5 cases skipped the model): modelMs mean 1,329, p95 3,086; total server path mean 1,407, p95 3,138.
+- Tokens per call: 1,606 input, of which 1,408 were cached on average, and 95 output. Cost per call is $0.00068 at the assumed prices. The whole run cost $0.02.
+- Projection at 10 Asks per clinician per day × 10k clinicians: about $68/day, or about $2,050/month. It's lower than the earlier ~$70/day estimate because prompt caching hit more often.
+- The one miss is "schedule sam for next week" (Rivera). The model said "unclear" (vague date), so the "not sure" reply offered both Sams but not the Schedule action. That's safe, but picking a Sam doesn't complete a card. In an earlier run of the same case, Schedule was offered. This varies between runs, so I'd measure each case over N runs before tuning.
+- **Changed after seeing eval results (stated so the numbers can be weighed):**
+  - The first run found one misroute. "start recording priya's session" became "not sure: did you mean Priya?", because normalizing turned "priya's" into "priyas", one edit away from "priya". `extractNameSpans` now strips possessives before normalizing, with a unit test. That took action + patient from 8/9 to 9/9. It's a code fix; the prompt wasn't changed.
+  - Two scoring rules were also settled then:
+    - On "send a questionnaire", the Trialer's strong match opens Send form directly with no patient. I accept that as well as a card, since it's the same flow.
+    - A "not sure" reply that offers the expected action as a choice counts as the action being identified.
+
 ## Open questions & how I'd find out
 | Unknown | How I'd resolve it |
 |---|---|
